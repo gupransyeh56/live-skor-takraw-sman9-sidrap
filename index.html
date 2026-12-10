@@ -379,14 +379,14 @@
                             <span id="bracket-sf-dot" class="w-2 h-2 rounded-full bg-emerald-600"></span>
                             Babak Semifinal (Sistem Silang)
                         </h3>
-                        <span class="text-xs font-semibold text-slate-500">Senin, 14 Des (Pagi)</span>
+                        <span class="text-xs font-semibold text-slate-500">Jadwal dari spreadsheet</span>
                     </div>
 
                     <!-- Semifinal 1 -->
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                         <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs">
                             <span class="font-bold text-slate-800">SEMIFINAL 1</span>
-                            <span id="sf1-time-badge" class="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">08.30 WITA</span>
+                            <span id="sf1-schedule-badge" class="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">-- • --</span>
                         </div>
                         <div class="p-4 space-y-2.5">
                             <div id="sf1-team1-row" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
@@ -410,7 +410,7 @@
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                         <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs">
                             <span class="font-bold text-slate-800">SEMIFINAL 2</span>
-                            <span id="sf2-time-badge" class="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">09.30 WITA</span>
+                            <span id="sf2-schedule-badge" class="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">-- • --</span>
                         </div>
                         <div class="p-4 space-y-2.5">
                             <div id="sf2-team1-row" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
@@ -438,7 +438,7 @@
                             <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                             Babak Final &amp; Juara 3
                         </h3>
-                        <span class="text-xs font-semibold text-slate-500">Senin, 14 Des (Sore)</span>
+                        <span class="text-xs font-semibold text-slate-500">Jadwal dari spreadsheet</span>
                     </div>
 
                     <!-- Final Match -->
@@ -448,7 +448,7 @@
                                 <svg class="w-4 h-4 text-amber-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                                 PARTAI FINAL (PEREBUTAN JUARA 1)
                             </span>
-                            <span class="font-bold text-amber-900 bg-amber-200/70 px-2 py-0.5 rounded-md">15.30 WITA</span>
+                            <span id="final-schedule-badge" class="font-bold text-amber-900 bg-amber-200/70 px-2 py-0.5 rounded-md">-- • --</span>
                         </div>
                         <div class="p-4 space-y-2.5">
                             <div id="final-team1-row" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
@@ -472,7 +472,7 @@
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                         <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs">
                             <span class="font-bold text-slate-700">PEREBUTAN JUARA 3</span>
-                            <span class="font-semibold text-slate-600 bg-slate-200/70 px-2 py-0.5 rounded-md">14.30 WITA</span>
+                            <span id="third-schedule-badge" class="font-semibold text-slate-600 bg-slate-200/70 px-2 py-0.5 rounded-md">-- • --</span>
                         </div>
                         <div class="p-4 space-y-2.5">
                             <div id="third-team1-row" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
@@ -658,10 +658,10 @@
                 grupB: [],
                 matches: [],
                 knockout: {
-                    sf1: { team1: 'Juara Grup A', team2: 'Runner-up Grup B', winner: '' },
-                    sf2: { team1: 'Juara Grup B', team2: 'Runner-up Grup A', winner: '' },
-                    third: { team1: 'Kalah Semifinal 1', team2: 'Kalah Semifinal 2', winner: '' },
-                    final: { team1: 'Pemenang Semifinal 1', team2: 'Pemenang Semifinal 2', winner: '' },
+                    sf1: { team1: 'Juara Grup A', team2: 'Runner-up Grup B', date: '', time: '', winner: '' },
+                    sf2: { team1: 'Juara Grup B', team2: 'Runner-up Grup A', date: '', time: '', winner: '' },
+                    third: { team1: 'Kalah Semifinal 1', team2: 'Kalah Semifinal 2', date: '', time: '', winner: '' },
+                    final: { team1: 'Pemenang Semifinal 1', team2: 'Pemenang Semifinal 2', date: '', time: '', winner: '' },
                     champion: ''
                 }
             };
@@ -886,10 +886,10 @@
          */
         function parseKnockoutSheet(table, category, bracketSheetName) {
             const defaultKO = {
-                sf1: { team1: 'Juara Grup A', team2: 'Runner-up Grup B', winner: '' },
-                sf2: { team1: 'Juara Grup B', team2: 'Runner-up Grup A', winner: '' },
-                third: { team1: 'Kalah Semifinal 1', team2: 'Kalah Semifinal 2', winner: '' },
-                final: { team1: 'Pemenang Semifinal 1', team2: 'Pemenang Semifinal 2', winner: '' },
+                sf1: { team1: 'Juara Grup A', team2: 'Runner-up Grup B', date: '', time: '', winner: '' },
+                sf2: { team1: 'Juara Grup B', team2: 'Runner-up Grup A', date: '', time: '', winner: '' },
+                third: { team1: 'Kalah Semifinal 1', team2: 'Kalah Semifinal 2', date: '', time: '', winner: '' },
+                final: { team1: 'Pemenang Semifinal 1', team2: 'Pemenang Semifinal 2', date: '', time: '', winner: '' },
                 champion: ''
             };
 
@@ -915,6 +915,8 @@
                 return {
                     team1: teams[0] || fallback.team1,
                     team2: teams[1] || fallback.team2,
+                    date: getCellVal(table, startRow + 1, 2),
+                    time: getCellVal(table, startRow + 1, 3),
                     winner
                 };
             };
@@ -940,12 +942,16 @@
                     defaultKO.sf2 = readSemifinal(r, defaultKO.sf2);
                 }
 
-                // Final (Kolom G: baris +1 = Tim 1, +2 = Tim 2, Kolom H baris +3 = Pemenang)
+                // Final
                 if ((colF.includes('FINAL') && !colF.includes('SEMI')) || (colG.includes('FINAL') && !colG.includes('SEMI'))) {
                     hasFinal = true;
                     defaultKO.final.team1 = getCellVal(table, r + 1, 6) || defaultKO.final.team1;
                     defaultKO.final.team2 = getCellVal(table, r + 2, 6) || defaultKO.final.team2;
                     defaultKO.final.winner = getCellVal(table, r + 3, 7) || '';
+                    if (colF.includes('PARTAI FINAL') || colG.includes('PARTAI FINAL')) {
+                        defaultKO.final.date = getCellVal(table, r + 1, 7);
+                        defaultKO.final.time = getCellVal(table, r + 1, 8);
+                    }
                 }
 
                 // Perebutan Juara 3
@@ -953,6 +959,8 @@
                     defaultKO.third.team1 = getCellVal(table, r + 1, 6) || defaultKO.third.team1;
                     defaultKO.third.team2 = getCellVal(table, r + 2, 6) || defaultKO.third.team2;
                     defaultKO.third.winner = getCellVal(table, r + 3, 7) || '';
+                    defaultKO.third.date = getCellVal(table, r + 1, 7);
+                    defaultKO.third.time = getCellVal(table, r + 1, 8);
                 }
 
                 // Juara 1 (Kolom K)
@@ -1322,8 +1330,13 @@
             document.getElementById('bracket-sf-dot').className = `w-2 h-2 rounded-full ${theme.bgSolid}`;
 
             const timeBadgeClass = `font-semibold ${theme.textAccentDark} ${theme.bgSoft} px-2 py-0.5 rounded-md`;
-            document.getElementById('sf1-time-badge').className = timeBadgeClass;
-            document.getElementById('sf2-time-badge').className = timeBadgeClass;
+            document.getElementById('sf1-schedule-badge').className = timeBadgeClass;
+            document.getElementById('sf2-schedule-badge').className = timeBadgeClass;
+            const scheduleLabel = match => `${(match.date || '').trim() || '--'} • ${(match.time || '').trim() || '--'}`;
+            document.getElementById('sf1-schedule-badge').textContent = scheduleLabel(ko.sf1);
+            document.getElementById('sf2-schedule-badge').textContent = scheduleLabel(ko.sf2);
+            document.getElementById('final-schedule-badge').textContent = scheduleLabel(ko.final);
+            document.getElementById('third-schedule-badge').textContent = scheduleLabel(ko.third);
 
             const getTeamLabel = (prefix, team) => {
                 const name = (team || '').trim();
