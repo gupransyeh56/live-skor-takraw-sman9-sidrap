@@ -276,7 +276,7 @@
                             Top 2 Lolos
                         </span>
                     </div>
-                    <div class="overflow-x-auto">
+                    <div id="standings-table-container-a" class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
@@ -293,6 +293,9 @@
                             </tbody>
                         </table>
                     </div>
+                    <div id="standings-empty-a" class="hidden px-4 py-8 text-center text-sm text-slate-500">
+                        Belum ada hasil pertandingan.
+                    </div>
                 </div>
 
                 <!-- Grup B Table Card -->
@@ -306,7 +309,7 @@
                             Top 2 Lolos
                         </span>
                     </div>
-                    <div class="overflow-x-auto">
+                    <div id="standings-table-container-b" class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
@@ -322,6 +325,9 @@
                                 <!-- Populated by JS -->
                             </tbody>
                         </table>
+                    </div>
+                    <div id="standings-empty-b" class="hidden px-4 py-8 text-center text-sm text-slate-500">
+                        Belum ada hasil pertandingan.
                     </div>
                 </div>
             </div>
@@ -1262,6 +1268,8 @@
 
             const matchesA = data.matches.filter(m => m.grup.toUpperCase().includes('A'));
             const matchesB = data.matches.filter(m => m.grup.toUpperCase().includes('B'));
+            const hasResultsA = matchesA.some(m => m.winner && m.winner.trim() !== '');
+            const hasResultsB = matchesB.some(m => m.winner && m.winner.trim() !== '');
 
             const standA = computeStandings(data.grupA, matchesA);
             const standB = computeStandings(data.grupB, matchesB);
@@ -1290,8 +1298,15 @@
                 </tr>`;
             }).join('');
 
-            document.getElementById('standings-grup-a').innerHTML = renderRows(standA);
-            document.getElementById('standings-grup-b').innerHTML = renderRows(standB);
+            const updateGroupStandings = (group, standings, hasResults) => {
+                document.getElementById(`standings-table-container-${group}`).classList.toggle('hidden', !hasResults);
+                document.getElementById(`standings-empty-${group}`).classList.toggle('hidden', hasResults);
+                document.getElementById(`standings-badge-${group}`).classList.toggle('hidden', !hasResults);
+                document.getElementById(`standings-grup-${group}`).innerHTML = hasResults ? renderRows(standings) : '';
+            };
+
+            updateGroupStandings('a', standA, hasResultsA);
+            updateGroupStandings('b', standB, hasResultsB);
         }
 
         function renderBracket() {
