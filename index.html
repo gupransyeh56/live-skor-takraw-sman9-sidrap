@@ -958,6 +958,20 @@
             if (defaultKO.sf2.winner && (!defaultKO.final.team2 || defaultKO.final.team2.includes('Pemenang'))) {
                 defaultKO.final.team2 = defaultKO.sf2.winner;
             }
+            const getSemifinalLoser = match => {
+                const winner = match.winner.trim().toLowerCase();
+                if (winner === match.team1.trim().toLowerCase()) return match.team2;
+                if (winner === match.team2.trim().toLowerCase()) return match.team1;
+                return '';
+            };
+            const semifinal1Loser = getSemifinalLoser(defaultKO.sf1);
+            const semifinal2Loser = getSemifinalLoser(defaultKO.sf2);
+            if (semifinal1Loser && defaultKO.third.team1.toLowerCase().includes('kalah semifinal')) {
+                defaultKO.third.team1 = semifinal1Loser;
+            }
+            if (semifinal2Loser && defaultKO.third.team2.toLowerCase().includes('kalah semifinal')) {
+                defaultKO.third.team2 = semifinal2Loser;
+            }
             if (defaultKO.final.winner && !defaultKO.champion) {
                 defaultKO.champion = defaultKO.final.winner;
             }
@@ -1297,9 +1311,17 @@
             document.getElementById('sf1-time-badge').className = timeBadgeClass;
             document.getElementById('sf2-time-badge').className = timeBadgeClass;
 
+            const getTeamLabel = (prefix, team) => {
+                const name = (team || '').trim();
+                if (prefix !== 'final' && prefix !== 'third') return name || '-';
+                return !name || /^[-–—]+$/.test(name) || /^(pemenang|kalah)\s+semifinal\b/i.test(name)
+                    ? 'Menunggu Hasil Semifinal'
+                    : name;
+            };
+
             const updateMatchUI = (prefix, matchObj) => {
-                document.getElementById(`${prefix}-team1`).textContent = matchObj.team1 || '-';
-                document.getElementById(`${prefix}-team2`).textContent = matchObj.team2 || '-';
+                document.getElementById(`${prefix}-team1`).textContent = getTeamLabel(prefix, matchObj.team1);
+                document.getElementById(`${prefix}-team2`).textContent = getTeamLabel(prefix, matchObj.team2);
 
                 const win = (matchObj.winner || '').trim().toLowerCase();
                 const t1Match = win && win === (matchObj.team1 || '').trim().toLowerCase();
