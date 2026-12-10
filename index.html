@@ -151,7 +151,7 @@
                     <strong>Mode Simulasi - Belum Terhubung ke Google Sheets</strong> — Menampilkan contoh data Putra &amp; Putri.
                 </span>
             </div>
-            <button onclick="openSettingsModal()"
+            <button id="btn-connect-sheet" onclick="openSettingsModal()"
                 class="self-start sm:self-auto shrink-0 px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition">
                 Hubungkan Google Sheets
             </button>
@@ -162,7 +162,7 @@
     <div id="error-banner" class="hidden bg-rose-50 border-b border-rose-200 px-4 py-2.5 text-xs sm:text-sm text-rose-800">
         <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
             <span id="error-message">Gagal mengambil data dari Google Sheets. Pastikan akses file diatur ke "Siapa saja yang memiliki link".</span>
-            <button onclick="openSettingsModal()" class="underline font-semibold shrink-0">Periksa Link</button>
+            <button id="btn-check-sheet" onclick="openSettingsModal()" class="underline font-semibold shrink-0">Periksa Link</button>
         </div>
     </div>
 
@@ -639,6 +639,7 @@
          */
         const STORAGE_KEY = 'takraw_7kelas_putra_putri_sheet_id';
         let currentSheetId = '';
+        let sheetSettingsLocked = false;
         let activeCategory = 'putra'; // 'putra' | 'putri'
         let activeTab = 'jadwal';
         let autoRefreshEnabled = true;
@@ -1122,6 +1123,7 @@
 
             const btnSettings = document.getElementById('btn-settings');
             btnSettings.className = `px-3 py-2 rounded-lg ${theme.bgSolid} ${theme.bgSolidHover} text-white font-semibold text-xs transition flex items-center gap-1.5 shadow-sm`;
+            btnSettings.classList.toggle('hidden', sheetSettingsLocked);
 
             // Share Icons
             document.getElementById('desk-share-icon').setAttribute('class', `w-3.5 h-3.5 ${theme.textAccent}`);
@@ -1503,6 +1505,7 @@
          * MODAL PENGATURAN GOOGLE SHEETS & SHARE LINK SISWA
          */
         function openSettingsModal() {
+            if (sheetSettingsLocked) return;
             document.getElementById('input-sheet-url').value = currentSheetId;
             document.getElementById('settings-modal').classList.remove('hidden');
         }
@@ -1512,6 +1515,7 @@
         }
 
         function saveSheetSettings() {
+            if (sheetSettingsLocked) return;
             const rawVal = document.getElementById('input-sheet-url').value;
             const extracted = extractSheetId(rawVal);
 
@@ -1532,6 +1536,7 @@
         }
 
         function resetToDemo() {
+            if (sheetSettingsLocked) return;
             currentSheetId = '';
             localStorage.removeItem(STORAGE_KEY);
             document.getElementById('input-sheet-url').value = '';
@@ -1632,6 +1637,10 @@
             // Prioritas 1: Cek parameter URL ?id=... (saat siswa membuka link dari panitia)
             const urlParams = new URLSearchParams(window.location.search);
             const paramId = extractSheetId(urlParams.get('id') || '');
+            sheetSettingsLocked = Boolean(paramId);
+            ['btn-settings', 'btn-connect-sheet', 'btn-check-sheet'].forEach(id => {
+                document.getElementById(id).classList.toggle('hidden', sheetSettingsLocked);
+            });
 
             // Prioritas 2: Cek localStorage panitia
             const savedId = extractSheetId(localStorage.getItem(STORAGE_KEY) || '');
