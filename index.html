@@ -900,6 +900,24 @@
             let hasSemifinal1 = false;
             let hasSemifinal2 = false;
             let hasFinal = false;
+            const readSemifinal = (startRow, fallback) => {
+                const teams = [];
+                let winner = '';
+                for (let row = startRow + 1; row < table.rows.length; row++) {
+                    const team = getCellVal(table, row, 1);
+                    if (/^PEMENANG\b/i.test(team)) {
+                        winner = getCellVal(table, row, 2);
+                        break;
+                    }
+                    if (/^SEMIFINAL [12]\b/i.test(team)) break;
+                    if (team) teams.push(team);
+                }
+                return {
+                    team1: teams[0] || fallback.team1,
+                    team2: teams[1] || fallback.team2,
+                    winner
+                };
+            };
 
             // Cari baris berdasarkan kata kunci header kotak di kolom A/B atau F/G
             for (let r = 0; r < table.rows.length; r++) {
@@ -910,20 +928,16 @@
                 const colJ = getCellVal(table, r, 9).toUpperCase();
                 const colK = getCellVal(table, r, 10).toUpperCase();
 
-                // Semifinal 1 (Kolom B: baris +1 = Tim 1, +2 = Tim 2, Kolom C baris +3 = Pemenang)
+                // Semifinal 1
                 if (colA.includes('SEMIFINAL 1') || colB.includes('SEMIFINAL 1')) {
                     hasSemifinal1 = true;
-                    defaultKO.sf1.team1 = getCellVal(table, r + 1, 1) || defaultKO.sf1.team1;
-                    defaultKO.sf1.team2 = getCellVal(table, r + 2, 1) || defaultKO.sf1.team2;
-                    defaultKO.sf1.winner = getCellVal(table, r + 3, 2) || '';
+                    defaultKO.sf1 = readSemifinal(r, defaultKO.sf1);
                 }
 
                 // Semifinal 2
                 if (colA.includes('SEMIFINAL 2') || colB.includes('SEMIFINAL 2')) {
                     hasSemifinal2 = true;
-                    defaultKO.sf2.team1 = getCellVal(table, r + 1, 1) || defaultKO.sf2.team1;
-                    defaultKO.sf2.team2 = getCellVal(table, r + 2, 1) || defaultKO.sf2.team2;
-                    defaultKO.sf2.winner = getCellVal(table, r + 3, 2) || '';
+                    defaultKO.sf2 = readSemifinal(r, defaultKO.sf2);
                 }
 
                 // Final (Kolom G: baris +1 = Tim 1, +2 = Tim 2, Kolom H baris +3 = Pemenang)
