@@ -559,6 +559,35 @@
         </div>
     </nav>
 
+    <!-- SHEETS SETTINGS ACCESS CODE -->
+    <div id="sheet-access-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <form onsubmit="event.preventDefault(); verifySheetAccessCode();"
+            class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
+            <div class="bg-slate-900 px-5 py-4">
+                <h3 id="sheet-access-title" class="text-base font-bold text-white">Kode Akses Pengaturan</h3>
+            </div>
+            <div class="p-5 space-y-3">
+                <p class="text-xs text-slate-600">Masukkan kode sandi untuk mengubah tautan Google Sheets.</p>
+                <input type="password" id="sheet-access-code" autocomplete="off" required
+                    aria-labelledby="sheet-access-title"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                <p id="sheet-access-error" class="hidden text-xs font-semibold text-rose-600" role="alert">
+                    Kode sandi salah. Silakan coba lagi.
+                </p>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeSheetAccessModal()"
+                        class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+                        Batal
+                    </button>
+                    <button type="submit"
+                        class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition">
+                        Lanjutkan
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
     <!-- SETTINGS MODAL: GOOGLE SHEETS CONNECTION -->
     <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
@@ -635,6 +664,7 @@
          * - Putri: '1. Grup Putri', '2. Jadwal Putri', '3. Klasemen Putri', '4. Bagan Putri'
          */
         const STORAGE_KEY = 'takraw_7kelas_putra_putri_sheet_id';
+        const SHEET_SETTINGS_PASSCODE = '1';
         const SHEET_CONTROL_IDS = ['btn-settings', 'btn-connect-sheet', 'btn-check-sheet'];
         let sheetLogoTapCount = 0;
         let sheetLogoTapTimer = null;
@@ -1504,8 +1534,31 @@
          * MODAL PENGATURAN GOOGLE SHEETS & SHARE LINK SISWA
          */
         function openSettingsModal() {
+            const accessModal = document.getElementById('sheet-access-modal');
+            document.getElementById('sheet-access-code').value = '';
+            document.getElementById('sheet-access-error').classList.add('hidden');
+            accessModal.classList.remove('hidden');
+            document.getElementById('sheet-access-code').focus();
+        }
+
+        function verifySheetAccessCode() {
+            const codeInput = document.getElementById('sheet-access-code');
+            if (codeInput.value !== SHEET_SETTINGS_PASSCODE) {
+                document.getElementById('sheet-access-error').classList.remove('hidden');
+                codeInput.value = '';
+                codeInput.focus();
+                return;
+            }
+
+            closeSheetAccessModal();
             document.getElementById('input-sheet-url').value = currentSheetId;
             document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function closeSheetAccessModal() {
+            document.getElementById('sheet-access-modal').classList.add('hidden');
+            document.getElementById('sheet-access-code').value = '';
+            document.getElementById('sheet-access-error').classList.add('hidden');
         }
 
         function closeSettingsModal() {
