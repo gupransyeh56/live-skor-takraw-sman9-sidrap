@@ -1290,8 +1290,13 @@
                     badge1.className = `${t1Match ? '' : 'hidden'} ${winChipClass}`;
                     badge2.className = `${t2Match ? '' : 'hidden'} ${winChipClass}`;
                 } else {
-                    badge1.classList.toggle('hidden', !t1Match);
-                    badge2.classList.toggle('hidden', !t2Match);
+                    const hasFinalResult = t1Match !== t2Match;
+                    if (hasFinalResult) {
+                        badge1.textContent = t1Match ? 'JUARA 1' : 'JUARA 2';
+                        badge2.textContent = t2Match ? 'JUARA 1' : 'JUARA 2';
+                    }
+                    badge1.classList.toggle('hidden', !hasFinalResult);
+                    badge2.classList.toggle('hidden', !hasFinalResult);
                 }
             };
 
