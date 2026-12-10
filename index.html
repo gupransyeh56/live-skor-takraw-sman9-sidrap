@@ -795,8 +795,8 @@
             if (tJadwal && tJadwal.rows) {
                 tJadwal.rows.forEach((row, rIdx) => {
                     const matchNumRaw = getCellVal(tJadwal, rIdx, 0);
-                    const matchNum = parseInt(matchNumRaw, 10);
-                    if (matchNum >= 1 && matchNum <= 9) {
+                    if (/^[1-9]$/.test(matchNumRaw)) {
+                        const matchNum = Number(matchNumRaw);
                         const grup = getCellVal(tJadwal, rIdx, 1);
                         const date = getCellVal(tJadwal, rIdx, 2);
                         const time = getCellVal(tJadwal, rIdx, 3);
