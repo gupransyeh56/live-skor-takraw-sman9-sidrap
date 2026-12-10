@@ -244,14 +244,7 @@
                         class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shrink-0 transition">
                         Semua (9 Match)
                     </button>
-                    <button onclick="setScheduleFilter('HARI1')" data-filter="HARI1"
-                        class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 shrink-0 transition">
-                        Kamis, 10 Des
-                    </button>
-                    <button onclick="setScheduleFilter('HARI2')" data-filter="HARI2"
-                        class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 shrink-0 transition">
-                        Jumat, 11 Des
-                    </button>
+                    <div id="schedule-date-filters" class="contents"></div>
                     <button onclick="setScheduleFilter('GRUPA')" data-filter="GRUPA"
                         class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 shrink-0 transition">
                         Grup A
@@ -668,6 +661,7 @@
         let autoRefreshEnabled = true;
         let autoRefreshInterval = null;
         let currentFilter = 'ALL';
+        let currentDateFilter = '';
 
         // Data State Turnamen untuk kedua kategori
         let tournamentStore = {
@@ -793,12 +787,21 @@
             // 2. Parse Jadwal Penyisihan (Match 1..9)
             const parsedMatches = [];
             if (tJadwal && tJadwal.rows) {
+                const dateColumnIndices = (tJadwal.cols || [])
+                    .map((column, index) => ({ column, index }))
+                    .filter(({ column }) => String(column.label || '').trim().toLowerCase() === 'hari / tanggal')
+                    .map(({ index }) => index);
+                if (dateColumnIndices.length !== 1) {
+                    throw new Error(`Kolom "Hari / Tanggal" tidak ditemukan atau ambigu pada tab "${scheduleSheetName}".`);
+                }
+                const dateColumn = dateColumnIndices[0];
+
                 tJadwal.rows.forEach((row, rIdx) => {
                     const matchNumRaw = getCellVal(tJadwal, rIdx, 0);
                     if (/^[1-9]$/.test(matchNumRaw)) {
                         const matchNum = Number(matchNumRaw);
                         const grup = getCellVal(tJadwal, rIdx, 1);
-                        const date = getCellVal(tJadwal, rIdx, 2);
+                        const date = getCellVal(tJadwal, rIdx, dateColumn);
                         const time = getCellVal(tJadwal, rIdx, 3);
                         let team1 = getCellVal(tJadwal, rIdx, 4);
                         let team2 = getCellVal(tJadwal, rIdx, 6);
@@ -1069,6 +1072,7 @@
          */
         function renderAll() {
             applyCategoryThemeUI();
+            renderScheduleDateFilters();
             renderKPIs();
             renderMatches();
             renderStandings();
@@ -1108,6 +1112,41 @@
             switchTab(activeTab, false);
         }
 
+        function renderScheduleDateFilters() {
+            const container = document.getElementById('schedule-date-filters');
+            const dates = [...new Set(getActiveData().matches
+                .map(match => (match.date || '').trim())
+                .filter(Boolean))];
+
+            if (currentFilter === 'DATE' && !dates.includes(currentDateFilter)) {
+                currentFilter = 'ALL';
+                currentDateFilter = '';
+            }
+
+            container.replaceChildren(...dates.map(date => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.dataset.filter = 'DATE';
+                button.dataset.date = date;
+                button.className = 'filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 shrink-0 transition';
+                button.textContent = date;
+                button.addEventListener('click', () => setScheduleFilter('DATE', date));
+                return button;
+            }));
+
+            updateScheduleFilterStyles();
+        }
+
+        function updateScheduleFilterStyles() {
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                const isActive = btn.dataset.filter === currentFilter &&
+                    (currentFilter !== 'DATE' || btn.dataset.date === currentDateFilter);
+                btn.className = isActive
+                    ? 'filter-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shrink-0 transition'
+                    : 'filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 shrink-0 transition';
+            });
+        }
+
         function renderKPIs() {
             const data = getActiveData();
             const theme = getTheme();
@@ -1128,8 +1167,7 @@
             const theme = getTheme();
             const container = document.getElementById('matches-container');
             const filtered = data.matches.filter(m => {
-                if (currentFilter === 'HARI1') return m.date.includes('10');
-                if (currentFilter === 'HARI2') return m.date.includes('11');
+                if (currentFilter === 'DATE') return m.date === currentDateFilter;
                 if (currentFilter === 'GRUPA') return m.grup.toUpperCase().includes('A');
                 if (currentFilter === 'GRUPB') return m.grup.toUpperCase().includes('B');
                 return true;
@@ -1161,7 +1199,7 @@
                             </span>
                         </div>
                         <div class="text-slate-500 font-medium tabular-nums">
-                            ${m.date.replace(', 2026', '').replace(' 2026', '')} • <span class="text-slate-800 font-semibold">${m.time}</span>
+                            ${m.date ? `${escapeHtml(m.date)} • ` : ''}<span class="text-slate-800 font-semibold">${m.time}</span>
                         </div>
                     </div>
 
@@ -1372,15 +1410,10 @@
             if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function setScheduleFilter(filterKey) {
+        function setScheduleFilter(filterKey, dateValue = '') {
             currentFilter = filterKey;
-            document.querySelectorAll('.filter-pill').forEach(btn => {
-                if (btn.dataset.filter === filterKey) {
-                    btn.className = 'filter-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shrink-0 transition';
-                } else {
-                    btn.className = 'filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 shrink-0 transition';
-                }
-            });
+            currentDateFilter = filterKey === 'DATE' ? dateValue : '';
+            updateScheduleFilterStyles();
             renderMatches();
         }
 
