@@ -89,12 +89,12 @@
                     </div>
 
                     <!-- Auto Refresh Toggle -->
-                    <button id="btn-auto-refresh" onclick="toggleAutoRefresh()" title="Auto-refresh tiap 20 detik"
+                    <button id="btn-auto-refresh" onclick="toggleAutoRefresh()" title="Auto-refresh tiap 10 detik"
                         class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-400 transition flex items-center gap-1.5 text-xs font-medium">
                         <svg id="icon-auto" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <span id="auto-status-text" class="hidden md:inline">Auto 20d</span>
+                        <span id="auto-status-text" class="hidden md:inline">Auto 10d</span>
                     </button>
 
                     <!-- Manual Refresh Button -->
@@ -1472,7 +1472,7 @@
         }
 
         /**
-         * AUTO REFRESH (20 DETIK) & UTILITIES
+         * AUTO REFRESH (10 DETIK) & UTILITIES
          */
         function toggleAutoRefresh() {
             autoRefreshEnabled = !autoRefreshEnabled;
@@ -1482,9 +1482,9 @@
             if (autoRefreshEnabled) {
                 btn.classList.remove('text-slate-400');
                 btn.classList.add('text-emerald-400');
-                if (statusText) statusText.textContent = 'Auto 20d';
+                if (statusText) statusText.textContent = 'Auto 10d';
                 startAutoRefreshTimer();
-                showToast('Auto-refresh 20 detik diaktifkan');
+                showToast('Auto-refresh 10 detik diaktifkan');
             } else {
                 btn.classList.remove('text-emerald-400');
                 btn.classList.add('text-slate-400');
@@ -1500,7 +1500,7 @@
                 if (autoRefreshEnabled && currentSheetId) {
                     fetchAllSheetData(false);
                 }
-            }, 20000);
+            }, 10000);
         }
 
         function updateTimestamp() {
