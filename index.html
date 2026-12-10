@@ -601,9 +601,9 @@
                 <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2 text-xs text-slate-700">
                     <div class="font-bold text-slate-900">Cara Menghubungkan File Excel Panitia (3 Langkah):</div>
                     <ol class="list-decimal pl-4 space-y-1.5">
-                        <li>Unggah file <code class="bg-slate-200 px-1 rounded">Bagan_Pertandingan_Takraw_Putra_Putri.xlsx</code> ke Google Drive dan buka dengan <strong>Google Sheets</strong>.</li>
+                        <li>Unggah file <code class="bg-slate-200 px-1 rounded">Bagan_Pertandingan_Takraw_Putra_Putri.xlsx</code> ke Google Drive, buka dengan <strong>Google Sheets</strong>, lalu pilih <strong>File &rarr; Simpan sebagai Google Spreadsheet</strong>. Membuka file .xlsx dalam mode Office saja belum cukup.</li>
                         <li>Klik tombol <strong>Bagikan (Share)</strong> di pojok kanan atas &rarr; ubah <em>Akses umum</em> menjadi <strong>Siapa saja yang memiliki link (Pelihat)</strong>.</li>
-                        <li>Salin URL Google Sheets dari browser Anda, lalu tempel di kolom di bawah ini. Otomatis membaca 8 sheet <strong>Putra</strong> &amp; <strong>Putri</strong>.</li>
+                        <li>Salin URL spreadsheet hasil konversi. Nama tab harus sama persis: <code>1. Grup Putra</code>, <code>2. Jadwal Putra</code>, <code>4. Bagan Putra</code>, <code>1. Grup Putri</code>, <code>2. Jadwal Putri</code>, dan <code>4. Bagan Putri</code>.</li>
                     </ol>
                 </div>
 
@@ -767,7 +767,7 @@
         /**
          * PARSE DATA SATU KATEGORI DARI TABEL GVIZ (GRUP, JADWAL, BAGAN)
          */
-        function parseCategorySheets(tGrup, tJadwal, tBagan, fallbackState) {
+        function parseCategorySheets(tGrup, tJadwal, tBagan, category) {
             // 1. Parse Grup A (A1..A4) & Grup B (B1..B3)
             const codeMap = {};
             if (tGrup && tGrup.rows) {
@@ -824,13 +824,17 @@
                 });
             }
 
+            if (parsedMatches.length === 0) {
+                throw new Error(`Data jadwal ${category} tidak ditemukan. Konversi file .xlsx ke Google Spreadsheet dan pastikan tab "2. Jadwal ${category}" berisi nomor pertandingan 1-9 di kolom A.`);
+            }
+
             // 3. Parse Bagan Semifinal & Final
-            const knockout = parseKnockoutSheet(tBagan);
+            const knockout = parseKnockoutSheet(tBagan, category);
 
             return {
                 grupA,
                 grupB,
-                matches: parsedMatches.length > 0 ? parsedMatches : fallbackState.matches,
+                matches: parsedMatches,
                 knockout
             };
         }
@@ -868,11 +872,10 @@
                     fetchGvizSheet(currentSheetId, '4. Bagan Putri')
                 ]);
 
-                const fallbackDemo = getDemoStore();
                 tournamentStore = {
                     isDemo: false,
-                    putra: parseCategorySheets(tGrupPutra, tJadwalPutra, tBaganPutra, fallbackDemo.putra),
-                    putri: parseCategorySheets(tGrupPutri, tJadwalPutri, tBaganPutri, fallbackDemo.putri)
+                    putra: parseCategorySheets(tGrupPutra, tJadwalPutra, tBaganPutra, 'Putra'),
+                    putri: parseCategorySheets(tGrupPutri, tJadwalPutri, tBaganPutri, 'Putri')
                 };
 
                 document.getElementById('demo-banner').classList.add('hidden');
@@ -896,7 +899,7 @@
          * PARSER DINAMIS SHEET 4 (BAGAN SEMIFINAL & FINAL)
          * Membaca koordinat tepat dari struktur template Excel panitia
          */
-        function parseKnockoutSheet(table) {
+        function parseKnockoutSheet(table, category) {
             const defaultKO = {
                 sf1: { team1: 'Juara Grup A', team2: 'Runner-up Grup B', winner: '' },
                 sf2: { team1: 'Juara Grup B', team2: 'Runner-up Grup A', winner: '' },
@@ -905,7 +908,13 @@
                 champion: ''
             };
 
-            if (!table || !table.rows) return defaultKO;
+            if (!table || !table.rows) {
+                throw new Error(`Data bagan ${category} tidak ditemukan. Pastikan tab "4. Bagan ${category}" ada di Google Spreadsheet.`);
+            }
+
+            let hasSemifinal1 = false;
+            let hasSemifinal2 = false;
+            let hasFinal = false;
 
             // Cari baris berdasarkan kata kunci header kotak di kolom A/B atau F/G
             for (let r = 0; r < table.rows.length; r++) {
@@ -918,6 +927,7 @@
 
                 // Semifinal 1 (Kolom B: baris +1 = Tim 1, +2 = Tim 2, Kolom C baris +3 = Pemenang)
                 if (colA.includes('SEMIFINAL 1') || colB.includes('SEMIFINAL 1')) {
+                    hasSemifinal1 = true;
                     defaultKO.sf1.team1 = getCellVal(table, r + 1, 1) || defaultKO.sf1.team1;
                     defaultKO.sf1.team2 = getCellVal(table, r + 2, 1) || defaultKO.sf1.team2;
                     defaultKO.sf1.winner = getCellVal(table, r + 3, 2) || '';
@@ -925,6 +935,7 @@
 
                 // Semifinal 2
                 if (colA.includes('SEMIFINAL 2') || colB.includes('SEMIFINAL 2')) {
+                    hasSemifinal2 = true;
                     defaultKO.sf2.team1 = getCellVal(table, r + 1, 1) || defaultKO.sf2.team1;
                     defaultKO.sf2.team2 = getCellVal(table, r + 2, 1) || defaultKO.sf2.team2;
                     defaultKO.sf2.winner = getCellVal(table, r + 3, 2) || '';
@@ -932,6 +943,7 @@
 
                 // Final (Kolom G: baris +1 = Tim 1, +2 = Tim 2, Kolom H baris +3 = Pemenang)
                 if ((colF.includes('FINAL') && !colF.includes('SEMI')) || (colG.includes('FINAL') && !colG.includes('SEMI'))) {
+                    hasFinal = true;
                     defaultKO.final.team1 = getCellVal(table, r + 1, 6) || defaultKO.final.team1;
                     defaultKO.final.team2 = getCellVal(table, r + 2, 6) || defaultKO.final.team2;
                     defaultKO.final.winner = getCellVal(table, r + 3, 7) || '';
@@ -948,6 +960,10 @@
                 if (colJ.includes('JUARA 1') || colK.includes('JUARA 1')) {
                     defaultKO.champion = getCellVal(table, r + 1, 10) || '';
                 }
+            }
+
+            if (!hasSemifinal1 || !hasSemifinal2 || !hasFinal) {
+                throw new Error(`Tab "4. Bagan ${category}" tidak dikenali. Pastikan file .xlsx sudah dikonversi ke Google Spreadsheet dan tab tersebut berisi bagian Semifinal 1, Semifinal 2, dan Final.`);
             }
 
             // Sinkronisasi otomatis jika Pemenang SF sudah dipilih tapi sel Final/Juara 3 belum ter-update
