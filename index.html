@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Skor Sepak Takraw — 7 Kelas</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            80%, 100% { transform: scale(2.2); opacity: 0; }
+        }
+        .live-dot::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background-color: #10b981;
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        /* Custom scrollbar hide for horizontal filter pills on mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 md:pb-10">
+
+    <!-- HEADER & BRANDING -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30 border-b border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 sm:py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <!-- Title & Subtitle -->
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-600/20 border border-emerald-500/40 flex items-center justify-center shrink-0 mt-0.5">
+                        <!-- Takraw Rattan Ball Stylized SVG -->
+                        <svg class="w-6 h-6 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M5.6 5.6c4.5 2.2 8.3 6 12.8 12.8" />
+                            <path d="M18.4 5.6c-4.5 2.2-8.3 6-12.8 12.8" />
+                            <path d="M3 12c6-1.5 12-1.5 18 0" />
+                            <path d="M12 3c-1.5 6-1.5 12 0 18" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">
+                                LIVE SKOR SEPAK TAKRAW — 7 KELAS
+                            </h1>
+                            <span id="header-cat-badge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                                PUTRA
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+                            Kategori Putra &amp; Putri • Penyisihan (10–11 Des) • Final (14 Des 2026)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Live Status, Refresh, Settings -->
+                <div class="flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t border-slate-800 sm:border-0">
+                    <!-- Live Badge -->
+                    <div class="flex items-center gap-2 bg-slate-800/90 px-2.5 py-1.5 rounded-lg border border-slate-700">
+                        <span class="relative flex h-2.5 w-2.5 live-dot">
+                            <span id="live-dot-core" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                        </span>
+                        <div class="leading-tight">
+                            <div id="live-badge-label" class="text-[10px] font-bold tracking-wider text-emerald-400 uppercase">LIVE UPDATE</div>
+                            <div id="last-updated" class="text-[10px] text-slate-400 tabular-nums">Memuat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Auto Refresh Toggle -->
+                    <button id="btn-auto-refresh" onclick="toggleAutoRefresh()" title="Auto-refresh tiap 20 detik"
+                        class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-400 transition flex items-center gap-1.5 text-xs font-medium">
+                        <svg id="icon-auto" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span id="auto-status-text" class="hidden md:inline">Auto 20d</span>
+                    </button>
+
+                    <!-- Manual Refresh Button -->
+                    <button id="btn-refresh" onclick="fetchAllSheetData(true)" title="Perbarui Data Sekarang"
+                        class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition flex items-center gap-1.5 text-xs font-medium">
+                        <svg id="icon-refresh" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span class="hidden sm:inline">Refresh</span>
+                    </button>
+
+                    <!-- Settings Button -->
+                    <button id="btn-settings" onclick="openSettingsModal()"
+                        class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition flex items-center gap-1.5 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <span>Sheets</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PROMINENT CATEGORY SWITCHER (PUTRA vs PUTRI) -->
+            <div class="mt-3.5 pt-3 border-t border-slate-800/90">
+                <div class="grid grid-cols-2 gap-2 p-1 bg-slate-800/95 rounded-xl border border-slate-700/80 max-w-md mx-auto sm:mx-0">
+                    <button id="cat-btn-putra" onclick="switchCategory('putra')"
+                        class="py-2 px-3 rounded-lg text-xs sm:text-sm font-extrabold tracking-wide flex items-center justify-center gap-2 transition-all bg-emerald-600 text-white shadow-md">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        <span>KATEGORI PUTRA</span>
+                    </button>
+                    <button id="cat-btn-putri" onclick="switchCategory('putri')"
+                        class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold tracking-wide flex items-center justify-center gap-2 transition-all text-slate-300 hover:text-white hover:bg-slate-700/60">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        <span>KATEGORI PUTRI</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- DEMO MODE BANNER -->
+    <div id="demo-banner" class="bg-amber-50 border-b border-amber-200 px-4 py-2.5">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-amber-900">
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-amber-200/80 text-amber-900 shrink-0">
+                    SIMULASI
+                </span>
+                <span>
+                    <strong>Mode Simulasi - Belum Terhubung ke Google Sheets</strong> — Menampilkan contoh data Putra &amp; Putri.
+                </span>
+            </div>
+            <button onclick="openSettingsModal()"
+                class="self-start sm:self-auto shrink-0 px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition">
+                Hubungkan Google Sheets
+            </button>
+        </div>
+    </div>
+
+    <!-- ERROR / SYNC ALERT BANNER (Hidden by default) -->
+    <div id="error-banner" class="hidden bg-rose-50 border-b border-rose-200 px-4 py-2.5 text-xs sm:text-sm text-rose-800">
+        <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+            <span id="error-message">Gagal mengambil data dari Google Sheets. Pastikan akses file diatur ke "Siapa saja yang memiliki link".</span>
+            <button onclick="openSettingsModal()" class="underline font-semibold shrink-0">Periksa Link</button>
+        </div>
+    </div>
+
+    <!-- DESKTOP / TOP NAVIGATION TABS -->
+    <nav class="hidden md:block bg-white border-b border-slate-200 sticky top-[128px] z-20">
+        <div class="max-w-5xl mx-auto px-4 flex items-center justify-between">
+            <div class="flex space-x-1" role="tablist">
+                <button onclick="switchTab('jadwal')" id="desk-tab-jadwal"
+                    class="tab-btn-desk px-4 py-3.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    Jadwal &amp; Hasil
+                </button>
+                <button onclick="switchTab('klasemen')" id="desk-tab-klasemen"
+                    class="tab-btn-desk px-4 py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                    Klasemen Grup
+                </button>
+                <button onclick="switchTab('bagan')" id="desk-tab-bagan"
+                    class="tab-btn-desk px-4 py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    Semifinal &amp; Final
+                </button>
+                <button onclick="switchTab('peserta')" id="desk-tab-peserta"
+                    class="tab-btn-desk px-4 py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    Peserta Grup
+                </button>
+            </div>
+            <button onclick="copyStudentLink()"
+                class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+                <svg id="desk-share-icon" class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                Salin Link Live Siswa
+            </button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-6">
+
+        <!-- QUICK SUMMARY KPI STRIP -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 shadow-sm">
+                <div class="text-xs text-slate-500 font-medium">Kategori Aktif</div>
+                <div class="mt-1 flex items-baseline justify-between gap-1">
+                    <span id="stat-active-category" class="text-lg sm:text-xl font-extrabold text-emerald-600">PUTRA</span>
+                    <span class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">7 Kelas</span>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 shadow-sm">
+                <div class="text-xs text-slate-500 font-medium">Laga Penyisihan</div>
+                <div class="mt-1 flex items-baseline justify-between">
+                    <span id="stat-matches-played" class="text-xl font-extrabold text-slate-900 tabular-nums">0 / 9</span>
+                    <span class="text-[11px] font-medium text-slate-500">Selesai</span>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 shadow-sm">
+                <div class="text-xs text-slate-500 font-medium">Sistem Poin</div>
+                <div class="mt-1 flex items-baseline justify-between">
+                    <span id="stat-point-system" class="text-lg font-extrabold text-emerald-600 tabular-nums">2 / 0</span>
+                    <span class="text-[11px] font-medium text-slate-500">Tanpa Seri</span>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div class="text-xs text-slate-500 font-medium">Bagikan Live Skor</div>
+                <button onclick="copyStudentLink()"
+                    class="mt-1.5 w-full py-1.5 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                    <svg id="kpi-share-icon" class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                    <span>Salin Link Live Siswa</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB 1: JADWAL & HASIL PERTANDINGAN -->
+        <section id="view-jadwal" class="space-y-4">
+            <!-- Filter Pills -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+                    <button onclick="setScheduleFilter('ALL')" data-filter="ALL"
+                        class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shrink-0 transition">
+                        Semua (9 Match)
+                    </button>
+                    <button onclick="setScheduleFilter('HARI1')" data-filter="HARI1"
+                        class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 shrink-0 transition">
+                        Kamis, 10 Des
+                    </button>
+                    <button onclick="setScheduleFilter('HARI2')" data-filter="HARI2"
+                        class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 shrink-0 transition">
+                        Jumat, 11 Des
+                    </button>
+                    <button onclick="setScheduleFilter('GRUPA')" data-filter="GRUPA"
+                        class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 shrink-0 transition">
+                        Grup A
+                    </button>
+                    <button onclick="setScheduleFilter('GRUPB')" data-filter="GRUPB"
+                        class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 shrink-0 transition">
+                        Grup B
+                    </button>
+                </div>
+            </div>
+
+            <!-- Matches List Container -->
+            <div id="matches-container" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- TAB 2: KLASEMEN GRUP -->
+        <section id="view-klasemen" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- Grup A Table Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-slate-900 px-4 py-3.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span id="standings-dot-a" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            <h2 id="standings-title-a" class="text-sm sm:text-base font-bold text-white">Klasemen Grup A — Putra (4 Tim)</h2>
+                        </div>
+                        <span id="standings-badge-a" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            Top 2 Lolos
+                        </span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                    <th class="py-3 pl-4 pr-2 w-10 text-center">Pos</th>
+                                    <th class="py-3 px-2">Nama Kelas</th>
+                                    <th class="py-3 px-2 text-center">Main</th>
+                                    <th class="py-3 px-2 text-center text-emerald-700">M</th>
+                                    <th class="py-3 px-2 text-center text-rose-600">K</th>
+                                    <th class="py-3 pl-2 pr-4 text-center">Poin</th>
+                                </tr>
+                            </thead>
+                            <tbody id="standings-grup-a" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Grup B Table Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-slate-900 px-4 py-3.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                            <h2 id="standings-title-b" class="text-sm sm:text-base font-bold text-white">Klasemen Grup B — Putra (3 Tim)</h2>
+                        </div>
+                        <span id="standings-badge-b" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            Top 2 Lolos
+                        </span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                    <th class="py-3 pl-4 pr-2 w-10 text-center">Pos</th>
+                                    <th class="py-3 px-2">Nama Kelas</th>
+                                    <th class="py-3 px-2 text-center">Main</th>
+                                    <th class="py-3 px-2 text-center text-emerald-700">M</th>
+                                    <th class="py-3 px-2 text-center text-rose-600">K</th>
+                                    <th class="py-3 pl-2 pr-4 text-center">Poin</th>
+                                </tr>
+                            </thead>
+                            <tbody id="standings-grup-b" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legend & Tie-breaker Rules -->
+            <div class="bg-white rounded-xl p-4 border border-slate-200 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-sm bg-emerald-100 border border-emerald-400 inline-block shrink-0"></span>
+                    <span>Zona Lolos ke Babak Semifinal (Senin, 14 Desember 2026 Pagi)</span>
+                </div>
+                <div class="text-slate-500">
+                    <strong>Keterangan:</strong> M = Menang (2 Poin) • K = Kalah (0 Poin) • Penentu poin sama: <em>Head-to-Head</em>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: SEMIFINAL & FINAL BRACKET -->
+        <section id="view-bagan" class="hidden space-y-6">
+            <!-- Champion Podium Banner -->
+            <div id="champion-card" class="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 rounded-2xl p-5 text-slate-950 shadow-md border border-amber-300 relative overflow-hidden">
+                <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+                    <div class="flex flex-col sm:flex-row items-center gap-3.5">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center shadow-inner shrink-0">
+                            <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M5 3h14v2h3v4c0 2.75-2.25 5-5 5h-.34A6.01 6.01 0 0113 16.92V19h4v2H7v-2h4v-2.08A6.01 6.01 0 017.34 14H7c-2.75 0-5-2.25-5-5V5h3V3zm0 4H4v2c0 1.65 1.35 3 3 3V7zm14 0v5c1.65 0 3-1.35 3-3V7h-3z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div id="champion-subtitle" class="text-xs font-extrabold uppercase tracking-widest text-amber-950/80">
+                                Juara 1 Turnamen Sepak Takraw Putra
+                            </div>
+                            <div id="champion-name" class="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 mt-0.5">
+                                Menunggu Hasil Final
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-3.5 py-1.5 rounded-xl bg-slate-900/10 border border-slate-900/15 text-xs font-bold text-slate-950">
+                        Senin, 14 Des 2026 • Sore
+                    </div>
+                </div>
+            </div>
+
+            <!-- Knockout Bracket Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Column 1: Semifinal (Pagi) -->
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                            <span id="bracket-sf-dot" class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                            Babak Semifinal (Sistem Silang)
+                        </h3>
+                        <span class="text-xs font-semibold text-slate-500">Senin, 14 Des (Pagi)</span>
+                    </div>
+
+                    <!-- Semifinal 1 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-800">SEMIFINAL 1</span>
+                            <span id="sf1-time-badge" class="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">08.30 WITA</span>
+                        </div>
+                        <div class="p-4 space-y-2.5">
+                            <div id="sf1-team1-row" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div>
+                                    <div class="text-[10px] font-bold uppercase text-slate-400">Juara Grup A</div>
+                                    <div id="sf1-team1" class="text-sm font-bold text-slate-800">-</div>
+                                </div>
+                                <span id="sf1-badge1" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-600 text-white">MENANG</span>
+                            </div>
+                            <div id="sf1-team2-row" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div>
+                                    <div class="text-[10px] font-bold uppercase text-slate-400">Runner-up Grup B</div>
+                                    <div id="sf1-team2" class="text-sm font-bold text-slate-800">-</div>
+                                </div>
+                                <span id="sf1-badge2" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-600 text-white">MENANG</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Semifinal 2 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-800">SEMIFINAL 2</span>
+                            <span id="sf2-time-badge" class="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">09.30 WITA</span>
+                        </div>
+                        <div class="p-4 space-y-2.5">
+                            <div id="sf1-team1-row" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div>
+                                    <div class="text-[10px] font-bold uppercase text-slate-400">Juara Grup A</div>
+                                    <div id="sf1-team1" class="text-sm font-bold text-slate-800">-</div>
+                                </div>
+                                <span id="sf1-badge1" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-600 text-white">MENANG</span>
+                            </div>
+                            <div id="sf1-team2-row" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div>
+                                    <div class="text-[10px] font-bold uppercase text-slate-400">Runner-up Grup B</div>
+                                    <div id="sf1-team2" class="text-sm font-bold text-slate-800">-</div>
+                                </div>
+                                <span id="sf1-badge2" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-600 text-white">MENANG</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Semifinal 2 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-800">SEMIFINAL 2</span>
+                            <span class="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">09.30 WITA</span>
+                        </div>
+                        <div class="p-4 space-y-2.5">
+                            <div id="sf2-team1-row" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div>
+                                    <div class="text-[10px] font-bold uppercase text-slate-400">Juara Grup B</div>
+                                    <div id="sf2-team1" class="text-sm font-bold text-slate-800">-</div>
+                                </div>
+                                <span id="sf2-badge1" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-600 text-white">MENANG</span>
+                            </div>
+                            <div id="sf2-team2-row" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div>
+                                    <div class="text-[10px] font-bold uppercase text-slate-400">Runner-up Grup A</div>
+                                    <div id="sf2-team2" class="text-sm font-bold text-slate-800">-</div>
+                                </div>
+                                <span id="sf2-badge2" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-600 text-white">MENANG</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 2: Final & Perebutan Juara 3 (Sore) -->
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                            Babak Final &amp; Juara 3
+                        </h3>
+                        <span class="text-xs font-semibold text-slate-500">Senin, 14 Des (Sore)</span>
+                    </div>
+
+                    <!-- Final Match -->
+                    <div class="bg-white rounded-2xl border-2 border-amber-400 shadow-sm overflow-hidden">
+                        <div class="bg-amber-50 px-4 py-2.5 border-b border-amber-200 flex items-center justify-between text-xs">
+                            <span class="font-extrabold text-amber-900 flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-amber-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                PARTAI FINAL (PEREBUTAN JUARA 1)
+                            </span>
+                            <span class="font-bold text-amber-900 bg-amber-200/70 px-2 py-0.5 rounded-md">15.30 WITA</span>
+                        </div>
+                        <div class="p-4 space-y-2.5">
+                            <div id="final-team1-row" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div>
+                                    <div class="text-[10px] font-bold uppercase text-slate-400">Pemenang Semifinal 1</div>
+                                    <div id="final-team1" class="text-sm font-bold text-slate-800">-</div>
+                                </div>
+                                <span id="final-badge1" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-500 text-slate-950">JUARA 1</span>
+                            </div>
+                            <div id="final-team2-row" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div>
+                                    <div class="text-[10px] font-bold uppercase text-slate-400">Pemenang Semifinal 2</div>
+                                    <div id="final-team2" class="text-sm font-bold text-slate-800">-</div>
+                                </div>
+                                <span id="final-badge2" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-500 text-slate-950">JUARA 1</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3rd Place Match -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-700">PEREBUTAN JUARA 3</span>
+                            <span class="font-semibold text-slate-600 bg-slate-200/70 px-2 py-0.5 rounded-md">14.30 WITA</span>
+                        </div>
+                        <div class="p-4 space-y-2.5">
+                            <div id="third-team1-row" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div>
+                                    <div class="text-[10px] font-bold uppercase text-slate-400">Kalah Semifinal 1</div>
+                                    <div id="third-team1" class="text-sm font-bold text-slate-800">-</div>
+                                </div>
+                                <span id="third-badge1" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-600 text-white">JUARA 3</span>
+                            </div>
+                            <div id="third-team2-row" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div>
+                                    <div class="text-[10px] font-bold uppercase text-slate-400">Kalah Semifinal 2</div>
+                                    <div id="third-team2" class="text-sm font-bold text-slate-800">-</div>
+                                </div>
+                                <span id="third-badge2" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-600 text-white">JUARA 3</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: PESERTA GRUP & ATURAN -->
+        <section id="view-peserta" class="hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Grup A Roster -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-slate-900 px-4 py-3.5 flex items-center justify-between">
+                        <h3 id="roster-title-a" class="text-sm sm:text-base font-bold text-white">Daftar Peserta Grup A — Putra</h3>
+                        <span id="roster-sub-a" class="text-xs font-semibold text-emerald-400">4 Kelas (6 Pertandingan)</span>
+                    </div>
+                    <div id="roster-grup-a" class="divide-y divide-slate-100">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Grup B Roster -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-slate-900 px-4 py-3.5 flex items-center justify-between">
+                        <h3 id="roster-title-b" class="text-sm sm:text-base font-bold text-white">Daftar Peserta Grup B — Putra</h3>
+                        <span class="text-xs font-semibold text-amber-400">3 Kelas (3 Pertandingan)</span>
+                    </div>
+                    <div id="roster-grup-b" class="divide-y divide-slate-100">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tournament Rules Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-800">Ketentuan Pertandingan Turnamen (Putra &amp; Putri)</h3>
+                <ul class="space-y-2 text-xs sm:text-sm text-slate-600 list-disc pl-5">
+                    <li><strong>Format Penyisihan:</strong> Setengah kompetisi (<em>round-robin</em>) terpisah untuk kategori <strong>Putra</strong> dan <strong>Putri</strong> (masing-masing Grup A = 4 kelas, Grup B = 3 kelas).</li>
+                    <li><strong>Sistem Poin:</strong> Menang = <strong>2 Poin</strong>, Kalah = <strong>0 Poin</strong>. Tidak ada hasil seri (pertandingan wajib menentukan pemenang).</li>
+                    <li><strong>Penentuan Lolos:</strong> Juara Grup dan Runner-up dari masing-masing grup melaju ke babak Semifinal dengan sistem silang (Juara A vs Runner-up B, Juara B vs Runner-up A).</li>
+                    <li><strong>Jadwal Pelaksanaan:</strong> Penyisihan Grup pada <strong>10–11 Desember 2026</strong>; Semifinal (Pagi) dan Perebutan Juara 3 &amp; Final (Sore) pada <strong>14 Desember 2026</strong>.</li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MOBILE STICKY BOTTOM NAVIGATION -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+        <div class="grid grid-cols-4 h-16">
+            <button onclick="switchTab('jadwal')" id="mob-tab-jadwal"
+                class="tab-btn-mob flex flex-col items-center justify-center gap-1 text-emerald-600 font-bold">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span class="text-[11px]">Jadwal</span>
+            </button>
+            <button onclick="switchTab('klasemen')" id="mob-tab-klasemen"
+                class="tab-btn-mob flex flex-col items-center justify-center gap-1 text-slate-500 font-medium">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                <span class="text-[11px]">Klasemen</span>
+            </button>
+            <button onclick="switchTab('bagan')" id="mob-tab-bagan"
+                class="tab-btn-mob flex flex-col items-center justify-center gap-1 text-slate-500 font-medium">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                <span class="text-[11px]">Semifinal</span>
+            </button>
+            <button onclick="switchTab('peserta')" id="mob-tab-peserta"
+                class="tab-btn-mob flex flex-col items-center justify-center gap-1 text-slate-500 font-medium">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span class="text-[11px]">Peserta</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- SETTINGS MODAL: GOOGLE SHEETS CONNECTION -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
+            <div class="bg-slate-900 px-5 py-4 flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Pengaturan Link Google Sheets</h3>
+                <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+                <!-- 3-Step Instructions -->
+                <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2 text-xs text-slate-700">
+                    <div class="font-bold text-slate-900">Cara Menghubungkan File Excel Panitia (3 Langkah):</div>
+                    <ol class="list-decimal pl-4 space-y-1.5">
+                        <li>Unggah file <code class="bg-slate-200 px-1 rounded">Bagan_Pertandingan_Takraw_Putra_Putri.xlsx</code> ke Google Drive dan buka dengan <strong>Google Sheets</strong>.</li>
+                        <li>Klik tombol <strong>Bagikan (Share)</strong> di pojok kanan atas &rarr; ubah <em>Akses umum</em> menjadi <strong>Siapa saja yang memiliki link (Pelihat)</strong>.</li>
+                        <li>Salin URL Google Sheets dari browser Anda, lalu tempel di kolom di bawah ini. Otomatis membaca 8 sheet <strong>Putra</strong> &amp; <strong>Putri</strong>.</li>
+                    </ol>
+                </div>
+
+                <!-- Input Field -->
+                <div>
+                    <label for="input-sheet-url" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Link Google Sheets atau ID Spreadsheet
+                    </label>
+                    <input type="text" id="input-sheet-url"
+                        placeholder="https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/edit..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
+                    <p class="text-[11px] text-slate-500 mt-1">
+                        Biarkan kosong jika ingin kembali ke <strong>Mode Simulasi</strong>.
+                    </p>
+                </div>
+
+                <!-- Shareable Student Link Box -->
+                <div class="bg-emerald-50 rounded-xl p-3.5 border border-emerald-200 space-y-2">
+                    <div class="text-xs font-bold text-emerald-900">Bagikan ke HP Seluruh Siswa</div>
+                    <p class="text-[11px] text-emerald-800">
+                        Setelah menyimpan link Google Sheets, klik tombol di bawah untuk menyalin tautan khusus siswa agar mereka tidak perlu mengatur apa pun di HP-nya.
+                    </p>
+                    <button onclick="copyStudentLink()"
+                        class="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                        Salin Link Live Siswa
+                    </button>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button onclick="resetToDemo()"
+                        class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+                        Mode Simulasi
+                    </button>
+                    <button onclick="saveSheetSettings()"
+                        class="px-5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition">
+                        Simpan &amp; Sinkronkan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:w-80 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-xs font-medium flex items-center gap-2.5 transform translate-y-24 opacity-0 transition-all duration-300 z-50 pointer-events-none">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="toast-message">Tautan berhasil disalin!</span>
+    </div>
+
+    <script>
+        /**
+         * KONFIGURASI & STATE GLOBAL APLIKASI
+         * Terintegrasi dengan 8 sheet pada 'Bagan_Pertandingan_Takraw_Putra_Putri.xlsx':
+         * - Putra: '1. Grup Putra', '2. Jadwal Putra', '3. Klasemen Putra', '4. Bagan Putra'
+         * - Putri: '1. Grup Putri', '2. Jadwal Putri', '3. Klasemen Putri', '4. Bagan Putri'
+         */
+        const STORAGE_KEY = 'takraw_7kelas_putra_putri_sheet_id';
+        let currentSheetId = '';
+        let activeCategory = 'putra'; // 'putra' | 'putri'
+        let activeTab = 'jadwal';
+        let autoRefreshEnabled = true;
+        let autoRefreshInterval = null;
+        let currentFilter = 'ALL';
+
+        // Data State Turnamen untuk kedua kategori
+        let tournamentStore = {
+            isDemo: true,
+            putra: createEmptyCategoryState(),
+            putri: createEmptyCategoryState()
+        };
+
+        function createEmptyCategoryState() {
+            return {
+                grupA: [],
+                grupB: [],
+                matches: [],
+                knockout: {
+                    sf1: { team1: 'Juara Grup A', team2: 'Runner-up Grup B', winner: '' },
+                    sf2: { team1: 'Juara Grup B', team2: 'Runner-up Grup A', winner: '' },
+                    third: { team1: 'Kalah Semifinal 1', team2: 'Kalah Semifinal 2', winner: '' },
+                    final: { team1: 'Pemenang Semifinal 1', team2: 'Pemenang Semifinal 2', winner: '' },
+                    champion: ''
+                }
+            };
+        }
+
+        /**
+         * DATA SIMULASI (DEMO MODE) UNTUK KATEGORI PUTRA & PUTRI
+         */
+        function getDemoStore() {
+            // Simulasi Putra
+            const putraGA = [
+                { code: 'A1', name: 'XII IPA 1 (Putra)' },
+                { code: 'A2', name: 'XI IPS 2 (Putra)' },
+                { code: 'A3', name: 'X Merdeka 3 (Putra)' },
+                { code: 'A4', name: 'XII IPS 1 (Putra)' }
+            ];
+            const putraGB = [
+                { code: 'B1', name: 'XI IPA 1 (Putra)' },
+                { code: 'B2', name: 'X Merdeka 1 (Putra)' },
+                { code: 'B3', name: 'XII Bahasa (Putra)' }
+            ];
+            const mapPutra = (c) => ([...putraGA, ...putraGB].find(t => t.code === c)?.name || c);
+
+            const putraMatches = [
+                { id: 1, grup: 'Grup A', date: 'Kamis, 10 Des 2026', time: '08.00 WITA', team1: mapPutra('A1'), team2: mapPutra('A2'), note: '2 - 0 (21-15, 21-17)', winner: mapPutra('A1'), loser: mapPutra('A2') },
+                { id: 2, grup: 'Grup A', date: 'Kamis, 10 Des 2026', time: '09.00 WITA', team1: mapPutra('A3'), team2: mapPutra('A4'), note: '2 - 1 (19-21, 21-16, 15-11)', winner: mapPutra('A4'), loser: mapPutra('A3') },
+                { id: 3, grup: 'Grup B', date: 'Kamis, 10 Des 2026', time: '10.00 WITA', team1: mapPutra('B1'), team2: mapPutra('B2'), note: '2 - 0 (21-14, 21-18)', winner: mapPutra('B1'), loser: mapPutra('B2') },
+                { id: 4, grup: 'Grup A', date: 'Kamis, 10 Des 2026', time: '14.00 WITA', team1: mapPutra('A1'), team2: mapPutra('A3'), note: '2 - 0 (21-12, 21-15)', winner: mapPutra('A1'), loser: mapPutra('A3') },
+                { id: 5, grup: 'Grup B', date: 'Kamis, 10 Des 2026', time: '15.00 WITA', team1: mapPutra('B2'), team2: mapPutra('B3'), note: '', winner: '', loser: '' },
+                { id: 6, grup: 'Grup A', date: 'Jumat, 11 Des 2026', time: '08.00 WITA', team1: mapPutra('A2'), team2: mapPutra('A4'), note: '', winner: '', loser: '' },
+                { id: 7, grup: 'Grup B', date: 'Jumat, 11 Des 2026', time: '09.00 WITA', team1: mapPutra('B1'), team2: mapPutra('B3'), note: '', winner: '', loser: '' },
+                { id: 8, grup: 'Grup A', date: 'Jumat, 11 Des 2026', time: '14.00 WITA', team1: mapPutra('A1'), team2: mapPutra('A4'), note: '', winner: '', loser: '' },
+                { id: 9, grup: 'Grup A', date: 'Jumat, 11 Des 2026', time: '15.00 WITA', team1: mapPutra('A2'), team2: mapPutra('A3'), note: '', winner: '', loser: '' }
+            ];
+
+            // Simulasi Putri
+            const putriGA = [
+                { code: 'A1', name: 'XI IPA 2 (Putri)' },
+                { code: 'A2', name: 'XII IPS 2 (Putri)' },
+                { code: 'A3', name: 'X Merdeka 2 (Putri)' },
+                { code: 'A4', name: 'XII IPA 1 (Putri)' }
+            ];
+            const putriGB = [
+                { code: 'B1', name: 'XII Bahasa (Putri)' },
+                { code: 'B2', name: 'XI IPS 1 (Putri)' },
+                { code: 'B3', name: 'X Merdeka 4 (Putri)' }
+            ];
+            const mapPutri = (c) => ([...putriGA, ...putriGB].find(t => t.code === c)?.name || c);
+
+            const putriMatches = [
+                { id: 1, grup: 'Grup A', date: 'Kamis, 10 Des 2026', time: '08.30 WITA', team1: mapPutri('A1'), team2: mapPutri('A2'), note: '2 - 0 (21-13, 21-16)', winner: mapPutri('A1'), loser: mapPutri('A2') },
+                { id: 2, grup: 'Grup A', date: 'Kamis, 10 Des 2026', time: '09.30 WITA', team1: mapPutri('A3'), team2: mapPutri('A4'), note: '2 - 0 (21-18, 21-19)', winner: mapPutri('A3'), loser: mapPutri('A4') },
+                { id: 3, grup: 'Grup B', date: 'Kamis, 10 Des 2026', time: '10.30 WITA', team1: mapPutri('B1'), team2: mapPutri('B2'), note: '2 - 1 (18-21, 21-15, 15-12)', winner: mapPutri('B2'), loser: mapPutri('B1') },
+                { id: 4, grup: 'Grup A', date: 'Kamis, 10 Des 2026', time: '14.30 WITA', team1: mapPutri('A1'), team2: mapPutri('A3'), note: '', winner: '', loser: '' },
+                { id: 5, grup: 'Grup B', date: 'Kamis, 10 Des 2026', time: '15.30 WITA', team1: mapPutri('B2'), team2: mapPutri('B3'), note: '', winner: '', loser: '' },
+                { id: 6, grup: 'Grup A', date: 'Jumat, 11 Des 2026', time: '08.30 WITA', team1: mapPutri('A2'), team2: mapPutri('A4'), note: '', winner: '', loser: '' },
+                { id: 7, grup: 'Grup B', date: 'Jumat, 11 Des 2026', time: '09.30 WITA', team1: mapPutri('B1'), team2: mapPutri('B3'), note: '', winner: '', loser: '' },
+                { id: 8, grup: 'Grup A', date: 'Jumat, 11 Des 2026', time: '14.30 WITA', team1: mapPutri('A1'), team2: mapPutri('A4'), note: '', winner: '', loser: '' },
+                { id: 9, grup: 'Grup A', date: 'Jumat, 11 Des 2026', time: '15.30 WITA', team1: mapPutri('A2'), team2: mapPutri('A3'), note: '', winner: '', loser: '' }
+            ];
+
+            return {
+                isDemo: true,
+                putra: {
+                    grupA: putraGA,
+                    grupB: putraGB,
+                    matches: putraMatches,
+                    knockout: createEmptyCategoryState().knockout
+                },
+                putri: {
+                    grupA: putriGA,
+                    grupB: putriGB,
+                    matches: putriMatches,
+                    knockout: createEmptyCategoryState().knockout
+                }
+            };
+        }
+
+        /**
+         * PARSE DATA SATU KATEGORI DARI TABEL GVIZ (GRUP, JADWAL, BAGAN)
+         */
+        function parseCategorySheets(tGrup, tJadwal, tBagan, fallbackState) {
+            // 1. Parse Grup A (A1..A4) & Grup B (B1..B3)
+            const codeMap = {};
+            if (tGrup && tGrup.rows) {
+                tGrup.rows.forEach((row, rIdx) => {
+                    const colA = getCellVal(tGrup, rIdx, 0);
+                    const colB = getCellVal(tGrup, rIdx, 1);
+                    const colD = getCellVal(tGrup, rIdx, 3);
+                    const colE = getCellVal(tGrup, rIdx, 4);
+                    if (/^A[1-4]$/.test(colA)) codeMap[colA] = colB || `Kelas ${colA} (Belum Undian)`;
+                    if (/^B[1-3]$/.test(colD)) codeMap[colD] = colE || `Kelas ${colD} (Belum Undian)`;
+                });
+            }
+
+            const grupA = ['A1', 'A2', 'A3', 'A4'].map(code => ({
+                code,
+                name: codeMap[code] || `Kelas ${code} (Belum Undian)`
+            }));
+            const grupB = ['B1', 'B2', 'B3'].map(code => ({
+                code,
+                name: codeMap[code] || `Kelas ${code} (Belum Undian)`
+            }));
+
+            // 2. Parse Jadwal Penyisihan (Match 1..9)
+            const parsedMatches = [];
+            if (tJadwal && tJadwal.rows) {
+                tJadwal.rows.forEach((row, rIdx) => {
+                    const matchNumRaw = getCellVal(tJadwal, rIdx, 0);
+                    const matchNum = parseInt(matchNumRaw, 10);
+                    if (matchNum >= 1 && matchNum <= 9) {
+                        const grup = getCellVal(tJadwal, rIdx, 1);
+                        const date = getCellVal(tJadwal, rIdx, 2);
+                        const time = getCellVal(tJadwal, rIdx, 3);
+                        let team1 = getCellVal(tJadwal, rIdx, 4);
+                        let team2 = getCellVal(tJadwal, rIdx, 6);
+                        const note = getCellVal(tJadwal, rIdx, 7);
+                        const winner = getCellVal(tJadwal, rIdx, 8);
+                        const loser = getCellVal(tJadwal, rIdx, 9);
+
+                        if (!team1) team1 = 'Menunggu Undian';
+                        if (!team2) team2 = 'Menunggu Undian';
+
+                        parsedMatches.push({
+                            id: matchNum,
+                            grup: grup || (matchNum === 3 || matchNum === 5 || matchNum === 7 ? 'Grup B' : 'Grup A'),
+                            date,
+                            time,
+                            team1,
+                            team2,
+                            note,
+                            winner,
+                            loser
+                        });
+                    }
+                });
+            }
+
+            // 3. Parse Bagan Semifinal & Final
+            const knockout = parseKnockoutSheet(tBagan);
+
+            return {
+                grupA,
+                grupB,
+                matches: parsedMatches.length > 0 ? parsedMatches : fallbackState.matches,
+                knockout
+            };
+        }
+
+        /**
+         * AMBIL & PARSE SELURUH SHEET DARI GOOGLE SHEETS PANITIA (PUTRA & PUTRI)
+         */
+        async function fetchAllSheetData(manual = false) {
+            const refreshIcon = document.getElementById('icon-refresh');
+            if (manual && refreshIcon) {
+                refreshIcon.classList.add('animate-spin');
+            }
+
+            if (!currentSheetId) {
+                tournamentStore = getDemoStore();
+                document.getElementById('demo-banner').classList.remove('hidden');
+                document.getElementById('error-banner').classList.add('hidden');
+                updateTimestamp();
+                renderAll();
+                if (manual && refreshIcon) refreshIcon.classList.remove('animate-spin');
+                return;
+            }
+
+            try {
+                // Ambil seluruh 6 sheet inti Putra & Putri secara paralel
+                const [
+                    tGrupPutra, tJadwalPutra, tBaganPutra,
+                    tGrupPutri, tJadwalPutri, tBaganPutri
+                ] = await Promise.all([
+                    fetchGvizSheet(currentSheetId, '1. Grup Putra'),
+                    fetchGvizSheet(currentSheetId, '2. Jadwal Putra'),
+                    fetchGvizSheet(currentSheetId, '4. Bagan Putra'),
+                    fetchGvizSheet(currentSheetId, '1. Grup Putri'),
+                    fetchGvizSheet(currentSheetId, '2. Jadwal Putri'),
+                    fetchGvizSheet(currentSheetId, '4. Bagan Putri')
+                ]);
+
+                const fallbackDemo = getDemoStore();
+                tournamentStore = {
+                    isDemo: false,
+                    putra: parseCategorySheets(tGrupPutra, tJadwalPutra, tBaganPutra, fallbackDemo.putra),
+                    putri: parseCategorySheets(tGrupPutri, tJadwalPutri, tBaganPutri, fallbackDemo.putri)
+                };
+
+                document.getElementById('demo-banner').classList.add('hidden');
+                document.getElementById('error-banner').classList.add('hidden');
+                updateTimestamp();
+                renderAll();
+                if (manual) showToast('Data Putra & Putri berhasil disinkronkan!');
+            } catch (err) {
+                console.error(err);
+                document.getElementById('error-banner').classList.remove('hidden');
+                document.getElementById('error-message').textContent = err.message;
+                if (manual) showToast('Gagal memuat data. Periksa pengaturan akses Google Sheets.');
+            } finally {
+                if (manual && refreshIcon) {
+                    setTimeout(() => refreshIcon.classList.remove('animate-spin'), 400);
+                }
+            }
+        }
+
+        /**
+         * PARSER DINAMIS SHEET 4 (BAGAN SEMIFINAL & FINAL)
+         * Membaca koordinat tepat dari struktur template Excel panitia
+         */
+        function parseKnockoutSheet(table) {
+            const defaultKO = {
+                sf1: { team1: 'Juara Grup A', team2: 'Runner-up Grup B', winner: '' },
+                sf2: { team1: 'Juara Grup B', team2: 'Runner-up Grup A', winner: '' },
+                third: { team1: 'Kalah Semifinal 1', team2: 'Kalah Semifinal 2', winner: '' },
+                final: { team1: 'Pemenang Semifinal 1', team2: 'Pemenang Semifinal 2', winner: '' },
+                champion: ''
+            };
+
+            if (!table || !table.rows) return defaultKO;
+
+            // Cari baris berdasarkan kata kunci header kotak di kolom A/B atau F/G
+            for (let r = 0; r < table.rows.length; r++) {
+                const colA = getCellVal(table, r, 0).toUpperCase();
+                const colB = getCellVal(table, r, 1).toUpperCase();
+                const colF = getCellVal(table, r, 5).toUpperCase();
+                const colG = getCellVal(table, r, 6).toUpperCase();
+                const colJ = getCellVal(table, r, 9).toUpperCase();
+                const colK = getCellVal(table, r, 10).toUpperCase();
+
+                // Semifinal 1 (Kolom B: baris +1 = Tim 1, +2 = Tim 2, Kolom C baris +3 = Pemenang)
+                if (colA.includes('SEMIFINAL 1') || colB.includes('SEMIFINAL 1')) {
+                    defaultKO.sf1.team1 = getCellVal(table, r + 1, 1) || defaultKO.sf1.team1;
+                    defaultKO.sf1.team2 = getCellVal(table, r + 2, 1) || defaultKO.sf1.team2;
+                    defaultKO.sf1.winner = getCellVal(table, r + 3, 2) || '';
+                }
+
+                // Semifinal 2
+                if (colA.includes('SEMIFINAL 2') || colB.includes('SEMIFINAL 2')) {
+                    defaultKO.sf2.team1 = getCellVal(table, r + 1, 1) || defaultKO.sf2.team1;
+                    defaultKO.sf2.team2 = getCellVal(table, r + 2, 1) || defaultKO.sf2.team2;
+                    defaultKO.sf2.winner = getCellVal(table, r + 3, 2) || '';
+                }
+
+                // Final (Kolom G: baris +1 = Tim 1, +2 = Tim 2, Kolom H baris +3 = Pemenang)
+                if ((colF.includes('FINAL') && !colF.includes('SEMI')) || (colG.includes('FINAL') && !colG.includes('SEMI'))) {
+                    defaultKO.final.team1 = getCellVal(table, r + 1, 6) || defaultKO.final.team1;
+                    defaultKO.final.team2 = getCellVal(table, r + 2, 6) || defaultKO.final.team2;
+                    defaultKO.final.winner = getCellVal(table, r + 3, 7) || '';
+                }
+
+                // Perebutan Juara 3
+                if (colF.includes('JUARA 3') || colG.includes('JUARA 3')) {
+                    defaultKO.third.team1 = getCellVal(table, r + 1, 6) || defaultKO.third.team1;
+                    defaultKO.third.team2 = getCellVal(table, r + 2, 6) || defaultKO.third.team2;
+                    defaultKO.third.winner = getCellVal(table, r + 3, 7) || '';
+                }
+
+                // Juara 1 (Kolom K)
+                if (colJ.includes('JUARA 1') || colK.includes('JUARA 1')) {
+                    defaultKO.champion = getCellVal(table, r + 1, 10) || '';
+                }
+            }
+
+            // Sinkronisasi otomatis jika Pemenang SF sudah dipilih tapi sel Final/Juara 3 belum ter-update
+            if (defaultKO.sf1.winner && (!defaultKO.final.team1 || defaultKO.final.team1.includes('Pemenang'))) {
+                defaultKO.final.team1 = defaultKO.sf1.winner;
+            }
+            if (defaultKO.sf2.winner && (!defaultKO.final.team2 || defaultKO.final.team2.includes('Pemenang'))) {
+                defaultKO.final.team2 = defaultKO.sf2.winner;
+            }
+            if (defaultKO.final.winner && !defaultKO.champion) {
+                defaultKO.champion = defaultKO.final.winner;
+            }
+
+            return defaultKO;
+        }
+
+        /**
+         * HITUNG KLASEMEN OTOMATIS BERDASARKAN HASIL PERTANDINGAN
+         * Aturan: Menang = 2 Poin, Kalah = 0 Poin, Tidak Ada Seri.
+         * Urutan: Total Poin DESC -> Menang DESC -> Kalah ASC -> Head-to-Head
+         */
+        function computeStandings(teams, matches) {
+            const stats = teams.map(t => ({
+                code: t.code,
+                name: t.name,
+                played: 0,
+                won: 0,
+                lost: 0,
+                points: 0
+            }));
+
+            matches.forEach(m => {
+                if (!m.winner) return;
+                const winName = m.winner.trim().toLowerCase();
+                const t1Obj = stats.find(s => s.name.trim().toLowerCase() === m.team1.trim().toLowerCase());
+                const t2Obj = stats.find(s => s.name.trim().toLowerCase() === m.team2.trim().toLowerCase());
+
+                if (t1Obj && t2Obj && m.team1 !== m.team2) {
+                    t1Obj.played += 1;
+                    t2Obj.played += 1;
+                    if (t1Obj.name.trim().toLowerCase() === winName) {
+                        t1Obj.won += 1;
+                        t1Obj.points += 2;
+                        t2Obj.lost += 1;
+                    } else if (t2Obj.name.trim().toLowerCase() === winName) {
+                        t2Obj.won += 1;
+                        t2Obj.points += 2;
+                        t1Obj.lost += 1;
+                    }
+                }
+            });
+
+            // Sort: Total Poin DESC -> Menang DESC -> Kalah ASC -> Head-to-Head
+            stats.sort((a, b) => {
+                if (b.points !== a.points) return b.points - a.points;
+                if (b.won !== a.won) return b.won - a.won;
+                if (a.lost !== b.lost) return a.lost - b.lost;
+
+                const h2h = matches.find(m =>
+                    m.winner &&
+                    ((m.team1 === a.name && m.team2 === b.name) || (m.team1 === b.name && m.team2 === a.name))
+                );
+                if (h2h) {
+                    if (h2h.winner === a.name) return -1;
+                    if (h2h.winner === b.name) return 1;
+                }
+                return a.code.localeCompare(b.code);
+            });
+
+            return stats;
+        }
+
+        /**
+         * HELPER TEMA DINAMIS BERDASARKAN KATEGORI AKTIF (PUTRA = EMERALD, PUTRI = ROSE)
+         */
+        function getTheme() {
+            const isPutri = activeCategory === 'putri';
+            return {
+                isPutri,
+                label: isPutri ? 'PUTRI' : 'PUTRA',
+                labelTitle: isPutri ? 'Putri' : 'Putra',
+                textAccent: isPutri ? 'text-rose-600' : 'text-emerald-600',
+                textAccentDark: isPutri ? 'text-rose-700' : 'text-emerald-700',
+                textAccentLight: isPutri ? 'text-rose-300' : 'text-emerald-300',
+                textAccent400: isPutri ? 'text-rose-400' : 'text-emerald-400',
+                bgSolid: isPutri ? 'bg-rose-600' : 'bg-emerald-600',
+                bgSolidHover: isPutri ? 'hover:bg-rose-500' : 'hover:bg-emerald-500',
+                bgSoft: isPutri ? 'bg-rose-50' : 'bg-emerald-50',
+                bgSoftRow: isPutri ? 'bg-rose-50/60' : 'bg-emerald-50/60',
+                bgBadge: isPutri ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800',
+                borderAccent: isPutri ? 'border-rose-600' : 'border-emerald-600',
+                borderSoft: isPutri ? 'border-rose-300' : 'border-emerald-300',
+                borderStrong: isPutri ? 'border-rose-400' : 'border-emerald-400'
+            };
+        }
+
+        function getActiveData() {
+            return tournamentStore[activeCategory] || createEmptyCategoryState();
+        }
+
+        /**
+         * RENDER SEMUA KOMPONEN UI SESUAI KATEGORI AKTIF
+         */
+        function renderAll() {
+            applyCategoryThemeUI();
+            renderKPIs();
+            renderMatches();
+            renderStandings();
+            renderBracket();
+            renderRosters();
+        }
+
+        function applyCategoryThemeUI() {
+            const theme = getTheme();
+
+            // Category Switcher Buttons
+            const btnPutra = document.getElementById('cat-btn-putra');
+            const btnPutri = document.getElementById('cat-btn-putri');
+            if (theme.isPutri) {
+                btnPutra.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold tracking-wide flex items-center justify-center gap-2 transition-all text-slate-300 hover:text-white hover:bg-slate-700/60';
+                btnPutri.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-extrabold tracking-wide flex items-center justify-center gap-2 transition-all bg-rose-600 text-white shadow-md';
+            } else {
+                btnPutra.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-extrabold tracking-wide flex items-center justify-center gap-2 transition-all bg-emerald-600 text-white shadow-md';
+                btnPutri.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold tracking-wide flex items-center justify-center gap-2 transition-all text-slate-300 hover:text-white hover:bg-slate-700/60';
+            }
+
+            // Header Badge & Controls
+            const headerBadge = document.getElementById('header-cat-badge');
+            headerBadge.textContent = theme.label;
+            headerBadge.className = theme.isPutri
+                ? 'px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                : 'px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+
+            const btnSettings = document.getElementById('btn-settings');
+            btnSettings.className = `px-3 py-2 rounded-lg ${theme.bgSolid} ${theme.bgSolidHover} text-white font-semibold text-xs transition flex items-center gap-1.5 shadow-sm`;
+
+            // Share Icons
+            document.getElementById('desk-share-icon').setAttribute('class', `w-3.5 h-3.5 ${theme.textAccent}`);
+            document.getElementById('kpi-share-icon').setAttribute('class', `w-3.5 h-3.5 ${theme.textAccent400}`);
+
+            // Active Tab styling sync
+            switchTab(activeTab, false);
+        }
+
+        function renderKPIs() {
+            const data = getActiveData();
+            const theme = getTheme();
+            const finishedCount = data.matches.filter(m => m.winner && m.winner.trim() !== '').length;
+
+            const activeCatEl = document.getElementById('stat-active-category');
+            activeCatEl.textContent = theme.label;
+            activeCatEl.className = `text-lg sm:text-xl font-extrabold ${theme.textAccent}`;
+
+            document.getElementById('stat-matches-played').textContent = `${finishedCount} / ${data.matches.length}`;
+
+            const pointEl = document.getElementById('stat-point-system');
+            pointEl.className = `text-lg font-extrabold ${theme.textAccent} tabular-nums`;
+        }
+
+        function renderMatches() {
+            const data = getActiveData();
+            const theme = getTheme();
+            const container = document.getElementById('matches-container');
+            const filtered = data.matches.filter(m => {
+                if (currentFilter === 'HARI1') return m.date.includes('10');
+                if (currentFilter === 'HARI2') return m.date.includes('11');
+                if (currentFilter === 'GRUPA') return m.grup.toUpperCase().includes('A');
+                if (currentFilter === 'GRUPB') return m.grup.toUpperCase().includes('B');
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200">Tidak ada pertandingan pada filter ini.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(m => {
+                const isDone = Boolean(m.winner && m.winner.trim() !== '');
+                const t1Win = isDone && m.winner.trim().toLowerCase() === m.team1.trim().toLowerCase();
+                const t2Win = isDone && m.winner.trim().toLowerCase() === m.team2.trim().toLowerCase();
+                const isGrupA = m.grup.toUpperCase().includes('A');
+
+                const winRowClass = theme.isPutri ? 'bg-rose-50/90 border-rose-300' : 'bg-emerald-50/90 border-emerald-300';
+                const winTextClass = theme.isPutri ? 'font-extrabold text-rose-950' : 'font-extrabold text-emerald-950';
+                const winBadgeClass = theme.isPutri ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white';
+
+                return `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between transition hover:shadow-md">
+                    <!-- Top Meta Bar -->
+                    <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="font-extrabold text-slate-800">MATCH ${m.id}</span>
+                            <span class="px-2 py-0.5 rounded-md font-bold text-[11px] ${isGrupA ? theme.bgBadge : 'bg-amber-100 text-amber-800'}">
+                                ${m.grup} • ${theme.labelTitle}
+                            </span>
+                        </div>
+                        <div class="text-slate-500 font-medium tabular-nums">
+                            ${m.date.replace(', 2026', '').replace(' 2026', '')} • <span class="text-slate-800 font-semibold">${m.time}</span>
+                        </div>
+                    </div>
+
+                    <!-- Teams Confrontation -->
+                    <div class="p-4 space-y-2.5">
+                        <!-- Team 1 -->
+                        <div class="flex items-center justify-between p-2.5 rounded-xl border ${t1Win ? winRowClass : 'bg-slate-50/70 border-slate-100'}">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                ${t1Win ? `
+                                <span class="w-6 h-6 rounded-lg ${theme.bgSolid} text-white flex items-center justify-center shrink-0">
+                                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                </span>` : `<span class="w-6 h-6 rounded-lg bg-slate-200/70 text-slate-500 text-[11px] font-bold flex items-center justify-center shrink-0">1</span>`}
+                                <span class="text-sm ${t1Win ? winTextClass : 'font-semibold text-slate-800'} truncate">
+                                    ${escapeHtml(m.team1)}
+                                </span>
+                            </div>
+                            ${t1Win ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${winBadgeClass} shrink-0">MENANG (+2)</span>` : (isDone ? `<span class="text-[10px] font-semibold text-slate-400 shrink-0">Kalah</span>` : '')}
+                        </div>
+
+                        <!-- Team 2 -->
+                        <div class="flex items-center justify-between p-2.5 rounded-xl border ${t2Win ? winRowClass : 'bg-slate-50/70 border-slate-100'}">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                ${t2Win ? `
+                                <span class="w-6 h-6 rounded-lg ${theme.bgSolid} text-white flex items-center justify-center shrink-0">
+                                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                </span>` : `<span class="w-6 h-6 rounded-lg bg-slate-200/70 text-slate-500 text-[11px] font-bold flex items-center justify-center shrink-0">2</span>`}
+                                <span class="text-sm ${t2Win ? winTextClass : 'font-semibold text-slate-800'} truncate">
+                                    ${escapeHtml(m.team2)}
+                                </span>
+                            </div>
+                            ${t2Win ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${winBadgeClass} shrink-0">MENANG (+2)</span>` : (isDone ? `<span class="text-[10px] font-semibold text-slate-400 shrink-0">Kalah</span>` : '')}
+                        </div>
+                    </div>
+
+                    <!-- Footer Status / Optional Score Note -->
+                    <div class="px-4 py-2 bg-slate-50/60 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                        ${isDone
+                            ? `<span class="${theme.textAccentDark} font-semibold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full ${theme.bgSolid}"></span> Selesai</span>`
+                            : `<span class="text-slate-400 font-medium flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span> Belum Dimainkan</span>`
+                        }
+                        ${m.note ? `<span class="px-2 py-0.5 rounded bg-slate-200/80 text-slate-700 font-semibold tabular-nums">Set: ${escapeHtml(m.note)}</span>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderStandings() {
+            const data = getActiveData();
+            const theme = getTheme();
+
+            document.getElementById('standings-title-a').textContent = `Klasemen Grup A — ${theme.labelTitle} (4 Tim)`;
+            document.getElementById('standings-title-b').textContent = `Klasemen Grup B — ${theme.labelTitle} (3 Tim)`;
+            document.getElementById('standings-dot-a').className = `w-2.5 h-2.5 rounded-full ${theme.isPutri ? 'bg-rose-400' : 'bg-emerald-400'}`;
+
+            const badgeClass = theme.isPutri
+                ? 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                : 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+            document.getElementById('standings-badge-a').className = badgeClass;
+            document.getElementById('standings-badge-b').className = badgeClass;
+
+            const matchesA = data.matches.filter(m => m.grup.toUpperCase().includes('A'));
+            const matchesB = data.matches.filter(m => m.grup.toUpperCase().includes('B'));
+
+            const standA = computeStandings(data.grupA, matchesA);
+            const standB = computeStandings(data.grupB, matchesB);
+
+            const renderRows = (list) => list.map((row, idx) => {
+                const isQualified = idx < 2;
+                return `
+                <tr class="${isQualified ? 'bg-emerald-50/60' : 'bg-white'} hover:bg-slate-50 transition">
+                    <td class="py-3.5 pl-4 pr-2 text-center">
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg text-xs font-extrabold tabular-nums ${isQualified ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">
+                            ${idx + 1}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-2">
+                        <div class="font-bold text-slate-900 text-xs sm:text-sm">${escapeHtml(row.name)}</div>
+                        ${isQualified ? `<div class="text-[10px] font-semibold text-emerald-700">Zona Lolos Semifinal</div>` : ''}
+                    </td>
+                    <td class="py-3.5 px-2 text-center font-semibold text-slate-700 tabular-nums">${row.played}</td>
+                    <td class="py-3.5 px-2 text-center font-bold text-emerald-700 tabular-nums">${row.won}</td>
+                    <td class="py-3.5 px-2 text-center font-semibold text-rose-600 tabular-nums">${row.lost}</td>
+                    <td class="py-3.5 pl-2 pr-4 text-center">
+                        <span class="inline-block min-w-[2rem] px-2 py-1 rounded-lg text-xs font-extrabold tabular-nums ${isQualified ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-800'}">
+                            ${row.points}
+                        </span>
+                    </td>
+                </tr>`;
+            }).join('');
+
+            document.getElementById('standings-grup-a').innerHTML = renderRows(standA);
+            document.getElementById('standings-grup-b').innerHTML = renderRows(standB);
+        }
+
+        function renderBracket() {
+            const data = getActiveData();
+            const theme = getTheme();
+            const ko = data.knockout;
+
+            document.getElementById('champion-subtitle').textContent = `Juara 1 Turnamen Sepak Takraw ${theme.labelTitle}`;
+            document.getElementById('bracket-sf-dot').className = `w-2 h-2 rounded-full ${theme.bgSolid}`;
+
+            const timeBadgeClass = `font-semibold ${theme.textAccentDark} ${theme.bgSoft} px-2 py-0.5 rounded-md`;
+            document.getElementById('sf1-time-badge').className = timeBadgeClass;
+            document.getElementById('sf2-time-badge').className = timeBadgeClass;
+
+            const updateMatchUI = (prefix, matchObj) => {
+                document.getElementById(`${prefix}-team1`).textContent = matchObj.team1 || '-';
+                document.getElementById(`${prefix}-team2`).textContent = matchObj.team2 || '-';
+
+                const win = (matchObj.winner || '').trim().toLowerCase();
+                const t1Match = win && win === (matchObj.team1 || '').trim().toLowerCase();
+                const t2Match = win && win === (matchObj.team2 || '').trim().toLowerCase();
+
+                const row1 = document.getElementById(`${prefix}-team1-row`);
+                const row2 = document.getElementById(`${prefix}-team2-row`);
+                const badge1 = document.getElementById(`${prefix}-badge1`);
+                const badge2 = document.getElementById(`${prefix}-badge2`);
+
+                const activeRowStyle = `${theme.bgSoft} ${theme.borderStrong}`;
+                row1.className = `flex items-center justify-between p-2.5 rounded-xl border ${t1Match ? activeRowStyle : 'bg-slate-50 border-slate-200/80'}`;
+                row2.className = `flex items-center justify-between p-2.5 rounded-xl border ${t2Match ? activeRowStyle : 'bg-slate-50 border-slate-200/80'}`;
+
+                if (prefix !== 'final') {
+                    const winChipClass = `text-[10px] font-extrabold px-2 py-0.5 rounded ${theme.bgSolid} text-white`;
+                    badge1.className = `${t1Match ? '' : 'hidden'} ${winChipClass}`;
+                    badge2.className = `${t2Match ? '' : 'hidden'} ${winChipClass}`;
+                } else {
+                    badge1.classList.toggle('hidden', !t1Match);
+                    badge2.classList.toggle('hidden', !t2Match);
+                }
+            };
+
+            updateMatchUI('sf1', ko.sf1);
+            updateMatchUI('sf2', ko.sf2);
+            updateMatchUI('third', ko.third);
+            updateMatchUI('final', ko.final);
+
+            const champEl = document.getElementById('champion-name');
+            champEl.textContent = ko.champion ? ko.champion : 'Menunggu Hasil Final';
+        }
+
+        function renderRosters() {
+            const data = getActiveData();
+            const theme = getTheme();
+
+            document.getElementById('roster-title-a').textContent = `Daftar Peserta Grup A — ${theme.labelTitle}`;
+            document.getElementById('roster-title-b').textContent = `Daftar Peserta Grup B — ${theme.labelTitle}`;
+            document.getElementById('roster-sub-a').className = `text-xs font-semibold ${theme.textAccent400}`;
+
+            const renderList = (teams, badgeColor) => teams.map(t => `
+                <div class="px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-xl ${badgeColor} text-xs font-extrabold flex items-center justify-center">
+                            ${escapeHtml(t.code)}
+                        </span>
+                        <span class="text-sm font-bold text-slate-800">${escapeHtml(t.name)}</span>
+                    </div>
+                    <span class="text-[11px] font-medium text-slate-400">Terdaftar</span>
+                </div>
+            `).join('');
+
+            document.getElementById('roster-grup-a').innerHTML = renderList(data.grupA, theme.bgBadge);
+            document.getElementById('roster-grup-b').innerHTML = renderList(data.grupB, 'bg-amber-100 text-amber-800');
+        }
+
+        /**
+         * PENGALIH KATEGORI (PUTRA / PUTRI) & NAVIGASI TAB
+         */
+        function switchCategory(cat) {
+            if (cat !== 'putra' && cat !== 'putri') return;
+            activeCategory = cat;
+            renderAll();
+        }
+
+        function switchTab(tabName, shouldScroll = false) {
+            activeTab = tabName;
+            const theme = getTheme();
+            const tabs = ['jadwal', 'klasemen', 'bagan', 'peserta'];
+            tabs.forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+
+                // Desktop active state
+                const deskBtn = document.getElementById(`desk-tab-${t}`);
+                if (deskBtn) {
+                    if (t === tabName) {
+                        deskBtn.className = `tab-btn-desk px-4 py-3.5 text-sm font-semibold border-b-2 ${theme.borderAccent} ${theme.textAccentDark} flex items-center gap-2`;
+                    } else {
+                        deskBtn.className = 'tab-btn-desk px-4 py-3.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-2';
+                    }
+                }
+
+                // Mobile active state
+                const mobBtn = document.getElementById(`mob-tab-${t}`);
+                if (mobBtn) {
+                    if (t === tabName) {
+                        mobBtn.className = `tab-btn-mob flex flex-col items-center justify-center gap-1 ${theme.textAccent} font-bold`;
+                    } else {
+                        mobBtn.className = 'tab-btn-mob flex flex-col items-center justify-center gap-1 text-slate-500 font-medium';
+                    }
+                }
+            });
+            if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setScheduleFilter(filterKey) {
+            currentFilter = filterKey;
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                if (btn.dataset.filter === filterKey) {
+                    btn.className = 'filter-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white shrink-0 transition';
+                } else {
+                    btn.className = 'filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 shrink-0 transition';
+                }
+            });
+            renderMatches();
+        }
+
+        /**
+         * GOOGLE SHEETS GVIZ FETCH & HELPER PARSER
+         */
+        function extractSheetId(input) {
+            if (!input) return '';
+            const trimmed = input.trim();
+            const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+            if (match && match[1]) return match[1];
+            if (/^[a-zA-Z0-9-_]{20,}$/.test(trimmed)) return trimmed;
+            return '';
+        }
+
+        async function fetchGvizSheet(sheetId, sheetName) {
+            const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(`Gagal mengakses sheet "${sheetName}" (${res.status})`);
+            const text = await res.text();
+            const jsonMatch = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);/);
+            if (!jsonMatch || !jsonMatch[1]) {
+                throw new Error('Respons Google Sheets tidak valid. Pastikan akses file diatur ke "Siapa saja yang memiliki link (Pelihat)".');
+            }
+            const parsed = JSON.parse(jsonMatch[1]);
+            if (parsed.status === 'error') {
+                throw new Error(parsed.errors?.[0]?.detailed_message || `Sheet "${sheetName}" tidak ditemukan.`);
+            }
+            return parsed.table;
+        }
+
+        function getCellVal(table, rIdx, cIdx) {
+            if (!table || !table.rows || !table.rows[rIdx] || !table.rows[rIdx].c) return '';
+            const cell = table.rows[rIdx].c[cIdx];
+            if (!cell) return '';
+            if (cell.f !== undefined && cell.f !== null && String(cell.f).trim() !== '') {
+                return String(cell.f).trim();
+            }
+            if (cell.v !== undefined && cell.v !== null) {
+                return String(cell.v).trim();
+            }
+            return '';
+        }
+
+        /**
+         * MODAL PENGATURAN GOOGLE SHEETS & SHARE LINK SISWA
+         */
+        function openSettingsModal() {
+            document.getElementById('input-sheet-url').value = currentSheetId;
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function saveSheetSettings() {
+            const rawVal = document.getElementById('input-sheet-url').value;
+            const extracted = extractSheetId(rawVal);
+
+            if (rawVal.trim() !== '' && !extracted) {
+                showToast('Format Link / ID Google Sheets tidak valid.');
+                return;
+            }
+
+            currentSheetId = extracted;
+            if (currentSheetId) {
+                localStorage.setItem(STORAGE_KEY, currentSheetId);
+            } else {
+                localStorage.removeItem(STORAGE_KEY);
+            }
+
+            closeSettingsModal();
+            fetchAllSheetData(true);
+        }
+
+        function resetToDemo() {
+            currentSheetId = '';
+            localStorage.removeItem(STORAGE_KEY);
+            document.getElementById('input-sheet-url').value = '';
+            closeSettingsModal();
+            fetchAllSheetData(true);
+        }
+
+        function copyStudentLink() {
+            const url = new URL(window.location.href);
+            if (currentSheetId) {
+                url.searchParams.set('id', currentSheetId);
+            } else {
+                url.searchParams.delete('id');
+            }
+            const shareText = url.toString();
+
+            const tempInput = document.createElement('textarea');
+            tempInput.value = shareText;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast(currentSheetId
+                    ? 'Link Live Skor (Putra & Putri) disalin! Siap dibagikan ke siswa.'
+                    : 'Link halaman disalin! (Hubungkan Google Sheets dulu agar data asli tampil)');
+            } catch (e) {
+                showToast('Gagal menyalin tautan.');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        /**
+         * AUTO REFRESH (20 DETIK) & UTILITIES
+         */
+        function toggleAutoRefresh() {
+            autoRefreshEnabled = !autoRefreshEnabled;
+            const btn = document.getElementById('btn-auto-refresh');
+            const statusText = document.getElementById('auto-status-text');
+
+            if (autoRefreshEnabled) {
+                btn.classList.remove('text-slate-400');
+                btn.classList.add('text-emerald-400');
+                if (statusText) statusText.textContent = 'Auto 20d';
+                startAutoRefreshTimer();
+                showToast('Auto-refresh 20 detik diaktifkan');
+            } else {
+                btn.classList.remove('text-emerald-400');
+                btn.classList.add('text-slate-400');
+                if (statusText) statusText.textContent = 'Manual';
+                if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+                showToast('Auto-refresh dimatikan');
+            }
+        }
+
+        function startAutoRefreshTimer() {
+            if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+            autoRefreshInterval = setInterval(() => {
+                if (autoRefreshEnabled && currentSheetId) {
+                    fetchAllSheetData(false);
+                }
+            }, 20000);
+        }
+
+        function updateTimestamp() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('last-updated').textContent = `${hh}:${mm}:${ss} WITA`;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        /**
+         * INISIALISASI SAAT HALAMAN DIMUAT
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            // Prioritas 1: Cek parameter URL ?id=... (saat siswa membuka link dari panitia)
+            const urlParams = new URLSearchParams(window.location.search);
+            const paramId = extractSheetId(urlParams.get('id') || '');
+
+            // Prioritas 2: Cek localStorage panitia
+            const savedId = extractSheetId(localStorage.getItem(STORAGE_KEY) || '');
+
+            currentSheetId = paramId || savedId || '';
+            if (paramId) {
+                localStorage.setItem(STORAGE_KEY, paramId);
+            }
+
+            fetchAllSheetData(false);
+            startAutoRefreshTimer();
+        });
+    </script>
+</body>
+</html>
