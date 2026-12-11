@@ -218,7 +218,7 @@
             <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 shadow-sm">
                 <div class="text-xs text-slate-500 font-medium">Sistem Poin</div>
                 <div class="mt-1 flex items-baseline justify-between">
-                    <span id="stat-point-system" class="text-lg font-extrabold text-emerald-600 tabular-nums">2 / 0</span>
+                    <span id="stat-point-system" class="text-lg font-extrabold text-emerald-600 tabular-nums">3 / 0</span>
                     <span class="text-[11px] font-medium text-slate-500">Menang / Kalah</span>
                 </div>
             </div>
@@ -337,7 +337,7 @@
                     <span>Zona Lolos ke Babak Semifinal</span>
                 </div>
                 <div class="text-slate-500">
-                    <strong>Keterangan:</strong> M = Menang (2 Poin) • K = Kalah (0 Poin) • Penentu poin sama: <em>Head-to-Head atau laga ulang/undian panitia</em>
+                    <strong>Keterangan:</strong> M = Menang (3 Poin) • K = Kalah (0 Poin) • Penentu poin sama: <em>Head-to-Head atau laga ulang/undian panitia</em>
                 </div>
             </div>
         </section>
@@ -524,7 +524,7 @@
                 <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-800">Ketentuan Pertandingan Turnamen (Putra &amp; Putri)</h3>
                 <ul class="space-y-2 text-xs sm:text-sm text-slate-600 list-disc pl-5">
                     <li><strong>Format Penyisihan:</strong> Setengah kompetisi (<em>round-robin</em>) terpisah untuk kategori <strong>Putra</strong> dan <strong>Putri</strong> (masing-masing Grup A = 4 kelas, Grup B = 3 kelas), dengan format <em>best of 3 set</em>.</li>
-                    <li><strong>Sistem Poin:</strong> Menang = <strong>2 Poin</strong>, Kalah = <strong>0 Poin</strong>. Hasil pertandingan wajib menentukan pemenang.</li>
+                    <li><strong>Sistem Poin:</strong> Menang = <strong>3 Poin</strong>, Kalah = <strong>0 Poin</strong>. Hasil pertandingan wajib menentukan pemenang.</li>
                     <li><strong>Penentuan Lolos:</strong> Juara Grup dan Runner-up dari masing-masing grup melaju ke babak Semifinal dengan sistem silang (Juara A vs Runner-up B, Juara B vs Runner-up A).</li>
                     <li><strong>Jadwal Pelaksanaan:</strong> Jadwal pertandingan mengikuti data terbaru pada spreadsheet.</li>
                 </ul>
@@ -1135,7 +1135,7 @@
 
         /**
          * HITUNG KLASEMEN OTOMATIS BERDASARKAN HASIL PERTANDINGAN
-         * Aturan: Menang = 2 Poin, Kalah = 0 Poin.
+         * Aturan: Menang = 3 Poin, Kalah = 0 Poin.
          * Urutan: Total Poin DESC -> Head-to-Head -> Menang DESC -> Kalah ASC
          */
         function computeStandings(teams, matches) {
@@ -1159,11 +1159,11 @@
                     const winName = (m.winner || '').trim().toLowerCase();
                     if (t1Obj.name.trim().toLowerCase() === winName) {
                         t1Obj.won += 1;
-                        t1Obj.points += 2;
+                        t1Obj.points += 3;
                         t2Obj.lost += 1;
                     } else if (t2Obj.name.trim().toLowerCase() === winName) {
                         t2Obj.won += 1;
-                        t2Obj.points += 2;
+                        t2Obj.points += 3;
                         t1Obj.lost += 1;
                     }
                 }
@@ -1370,7 +1370,7 @@
                                     ${escapeHtml(m.team1)}
                                 </span>
                             </div>
-                            ${t1Win ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${winBadgeClass} shrink-0">MENANG (+2)</span>` : (isDone ? resultBadge : '')}
+                            ${t1Win ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${winBadgeClass} shrink-0">MENANG (+3)</span>` : (isDone ? resultBadge : '')}
                         </div>
 
                         <!-- Team 2 -->
@@ -1384,7 +1384,7 @@
                                     ${escapeHtml(m.team2)}
                                 </span>
                             </div>
-                            ${t2Win ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${winBadgeClass} shrink-0">MENANG (+2)</span>` : (isDone ? resultBadge : '')}
+                            ${t2Win ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${winBadgeClass} shrink-0">MENANG (+3)</span>` : (isDone ? resultBadge : '')}
                         </div>
                     </div>
 
