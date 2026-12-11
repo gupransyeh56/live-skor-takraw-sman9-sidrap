@@ -218,8 +218,8 @@
             <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 shadow-sm">
                 <div class="text-xs text-slate-500 font-medium">Sistem Poin</div>
                 <div class="mt-1 flex items-baseline justify-between">
-                    <span id="stat-point-system" class="text-lg font-extrabold text-emerald-600 tabular-nums">2 / 0</span>
-                    <span class="text-[11px] font-medium text-slate-500">Tanpa Seri</span>
+                    <span id="stat-point-system" class="text-lg font-extrabold text-emerald-600 tabular-nums">2 / 1 / 0</span>
+                    <span class="text-[11px] font-medium text-slate-500">Menang / Seri / Kalah</span>
                 </div>
             </div>
             <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
@@ -282,6 +282,7 @@
                                     <th class="py-3 px-2">Nama Kelas</th>
                                     <th class="py-3 px-2 text-center">Main</th>
                                     <th class="py-3 px-2 text-center text-emerald-700">M</th>
+                                    <th class="py-3 px-2 text-center text-amber-600">S</th>
                                     <th class="py-3 px-2 text-center text-rose-600">K</th>
                                     <th class="py-3 pl-2 pr-4 text-center">Poin</th>
                                 </tr>
@@ -315,6 +316,7 @@
                                     <th class="py-3 px-2">Nama Kelas</th>
                                     <th class="py-3 px-2 text-center">Main</th>
                                     <th class="py-3 px-2 text-center text-emerald-700">M</th>
+                                    <th class="py-3 px-2 text-center text-amber-600">S</th>
                                     <th class="py-3 px-2 text-center text-rose-600">K</th>
                                     <th class="py-3 pl-2 pr-4 text-center">Poin</th>
                                 </tr>
@@ -337,7 +339,7 @@
                     <span>Zona Lolos ke Babak Semifinal (Senin, 14 Desember 2026 Pagi)</span>
                 </div>
                 <div class="text-slate-500">
-                    <strong>Keterangan:</strong> M = Menang (2 Poin) • K = Kalah (0 Poin) • Penentu poin sama: <em>Head-to-Head</em>
+                    <strong>Keterangan:</strong> M = Menang (2 Poin) • S = Seri (1 Poin) • K = Kalah (0 Poin) • Penentu poin sama: <em>Head-to-Head atau laga ulang/undian panitia</em>
                 </div>
             </div>
         </section>
@@ -664,6 +666,8 @@
          * - Putri: '1. Grup Putri', '2. Jadwal Putri', '3. Klasemen Putri', '4. Bagan Putri'
          */
         const STORAGE_KEY = 'takraw_7kelas_putra_putri_sheet_id';
+        const DEFAULT_SHEET_ID = '19q8cvc2i3__VNuAL2r_EIHjV1IhHexXrmp1BdRyAiX4';
+        const PREVIOUS_SHEET_ID = '1_tnAPeOyHYVNS2DdjXO3couyOWFlQnNzyhmA9GD5Ar8';
         const SHEET_SETTINGS_PASSCODE = '1';
         const SHEET_CONTROL_IDS = ['btn-settings', 'btn-connect-sheet', 'btn-check-sheet'];
         let sheetLogoTapCount = 0;
@@ -719,7 +723,7 @@
 
             const putraMatches = [
                 { id: 1, grup: 'Grup A', date: 'Kamis, 10 Des 2026', time: '08.00 WITA', team1: mapPutra('A1'), team2: mapPutra('A2'), note: '2 - 0 (21-15, 21-17)', winner: mapPutra('A1'), loser: mapPutra('A2') },
-                { id: 2, grup: 'Grup A', date: 'Kamis, 10 Des 2026', time: '09.00 WITA', team1: mapPutra('A3'), team2: mapPutra('A4'), note: '2 - 1 (19-21, 21-16, 15-11)', winner: mapPutra('A4'), loser: mapPutra('A3') },
+                { id: 2, grup: 'Grup A', date: 'Kamis, 10 Des 2026', time: '09.00 WITA', team1: mapPutra('A3'), team2: mapPutra('A4'), note: '1 - 1 (19-21, 21-16)', winner: '', loser: '', isDraw: true, completed: true },
                 { id: 3, grup: 'Grup B', date: 'Kamis, 10 Des 2026', time: '10.00 WITA', team1: mapPutra('B1'), team2: mapPutra('B2'), note: '2 - 0 (21-14, 21-18)', winner: mapPutra('B1'), loser: mapPutra('B2') },
                 { id: 4, grup: 'Grup A', date: 'Kamis, 10 Des 2026', time: '14.00 WITA', team1: mapPutra('A1'), team2: mapPutra('A3'), note: '2 - 0 (21-12, 21-15)', winner: mapPutra('A1'), loser: mapPutra('A3') },
                 { id: 5, grup: 'Grup B', date: 'Kamis, 10 Des 2026', time: '15.00 WITA', team1: mapPutra('B2'), team2: mapPutra('B3'), note: '', winner: '', loser: '' },
@@ -746,7 +750,7 @@
             const putriMatches = [
                 { id: 1, grup: 'Grup A', date: 'Kamis, 10 Des 2026', time: '08.30 WITA', team1: mapPutri('A1'), team2: mapPutri('A2'), note: '2 - 0 (21-13, 21-16)', winner: mapPutri('A1'), loser: mapPutri('A2') },
                 { id: 2, grup: 'Grup A', date: 'Kamis, 10 Des 2026', time: '09.30 WITA', team1: mapPutri('A3'), team2: mapPutri('A4'), note: '2 - 0 (21-18, 21-19)', winner: mapPutri('A3'), loser: mapPutri('A4') },
-                { id: 3, grup: 'Grup B', date: 'Kamis, 10 Des 2026', time: '10.30 WITA', team1: mapPutri('B1'), team2: mapPutri('B2'), note: '2 - 1 (18-21, 21-15, 15-12)', winner: mapPutri('B2'), loser: mapPutri('B1') },
+                { id: 3, grup: 'Grup B', date: 'Kamis, 10 Des 2026', time: '10.30 WITA', team1: mapPutri('B1'), team2: mapPutri('B2'), note: '1 - 1 (18-21, 21-15)', winner: '', loser: '', isDraw: true, completed: true },
                 { id: 4, grup: 'Grup A', date: 'Kamis, 10 Des 2026', time: '14.30 WITA', team1: mapPutri('A1'), team2: mapPutri('A3'), note: '', winner: '', loser: '' },
                 { id: 5, grup: 'Grup B', date: 'Kamis, 10 Des 2026', time: '15.30 WITA', team1: mapPutri('B2'), team2: mapPutri('B3'), note: '', winner: '', loser: '' },
                 { id: 6, grup: 'Grup A', date: 'Jumat, 11 Des 2026', time: '08.30 WITA', team1: mapPutri('A2'), team2: mapPutri('A4'), note: '', winner: '', loser: '' },
@@ -801,6 +805,15 @@
             // 2. Parse Jadwal Penyisihan (Match 1..9)
             const parsedMatches = [];
             if (tJadwal && tJadwal.rows) {
+                const columnLabels = (tJadwal.cols || []).map(column =>
+                    String(column.label || '').trim().toLowerCase()
+                );
+                const findColumnIndex = (label, fallback = -1) => {
+                    const exactIndex = columnLabels.findIndex(column => column === label);
+                    if (exactIndex >= 0) return exactIndex;
+                    const partialIndex = columnLabels.findIndex(column => column.includes(label));
+                    return partialIndex >= 0 ? partialIndex : fallback;
+                };
                 const dateColumnIndices = (tJadwal.cols || [])
                     .map((column, index) => ({ column, index }))
                     .filter(({ column }) => String(column.label || '').trim().toLowerCase() === 'hari / tanggal')
@@ -809,22 +822,58 @@
                     throw new Error(`Kolom "Hari / Tanggal" tidak ditemukan atau ambigu pada tab "${scheduleSheetName}".`);
                 }
                 const dateColumn = dateColumnIndices[0];
+                const matchColumn = findColumnIndex('match', 0);
+                const groupColumn = findColumnIndex('grup', 1);
+                const timeColumn = findColumnIndex('waktu', 3);
+                const team1Column = findColumnIndex('tim 1', 4);
+                const team2Column = findColumnIndex('tim 2', 6);
+                const set1Column = findColumnIndex('set tim 1');
+                const set2Column = findColumnIndex('set tim 2');
+                if ((set1Column >= 0) !== (set2Column >= 0)) {
+                    throw new Error(`Kolom jumlah set Tim 1 dan Tim 2 tidak lengkap pada tab "${scheduleSheetName}".`);
+                }
+                const usesSetResults = set1Column >= 0 && set2Column >= 0;
 
                 tJadwal.rows.forEach((row, rIdx) => {
-                    const matchNumRaw = getCellVal(tJadwal, rIdx, 0);
+                    const matchNumRaw = getCellVal(tJadwal, rIdx, matchColumn);
                     if (/^[1-9]$/.test(matchNumRaw)) {
                         const matchNum = Number(matchNumRaw);
-                        const grup = getCellVal(tJadwal, rIdx, 1);
+                        const grup = getCellVal(tJadwal, rIdx, groupColumn);
                         const date = getCellVal(tJadwal, rIdx, dateColumn);
-                        const time = getCellVal(tJadwal, rIdx, 3);
-                        let team1 = getCellVal(tJadwal, rIdx, 4);
-                        let team2 = getCellVal(tJadwal, rIdx, 6);
-                        const note = getCellVal(tJadwal, rIdx, 7);
-                        const winner = getCellVal(tJadwal, rIdx, 8);
-                        const loser = getCellVal(tJadwal, rIdx, 9);
+                        const time = getCellVal(tJadwal, rIdx, timeColumn);
+                        let team1 = getCellVal(tJadwal, rIdx, team1Column);
+                        let team2 = getCellVal(tJadwal, rIdx, team2Column);
 
                         if (!team1) team1 = 'Menunggu Undian';
                         if (!team2) team2 = 'Menunggu Undian';
+
+                        let note = '';
+                        let winner = '';
+                        let loser = '';
+                        let isDraw = false;
+                        let completed = false;
+                        if (usesSetResults) {
+                            const set1Raw = getCellVal(tJadwal, rIdx, set1Column);
+                            const set2Raw = getCellVal(tJadwal, rIdx, set2Column);
+                            const set1 = set1Raw === '' ? NaN : Number(set1Raw);
+                            const set2 = set2Raw === '' ? NaN : Number(set2Raw);
+                            if (
+                                Number.isInteger(set1) && Number.isInteger(set2) &&
+                                set1 >= 0 && set1 <= 2 && set2 >= 0 && set2 <= 2 &&
+                                set1 + set2 === 2
+                            ) {
+                                completed = true;
+                                isDraw = set1 === set2;
+                                winner = set1 > set2 ? team1 : set2 > set1 ? team2 : '';
+                                loser = set1 > set2 ? team2 : set2 > set1 ? team1 : '';
+                                note = `${set1} - ${set2}`;
+                            }
+                        } else {
+                            note = getCellVal(tJadwal, rIdx, 7);
+                            winner = getCellVal(tJadwal, rIdx, 8);
+                            loser = getCellVal(tJadwal, rIdx, 9);
+                            completed = Boolean(winner.trim());
+                        }
 
                         parsedMatches.push({
                             id: matchNum,
@@ -835,7 +884,9 @@
                             team2,
                             note,
                             winner,
-                            loser
+                            loser,
+                            isDraw,
+                            completed
                         });
                     }
                 });
@@ -1033,10 +1084,15 @@
             return defaultKO;
         }
 
+        function isMatchComplete(match) {
+            if (typeof match.completed === 'boolean') return match.completed;
+            return Boolean(match.winner && match.winner.trim() !== '');
+        }
+
         /**
          * HITUNG KLASEMEN OTOMATIS BERDASARKAN HASIL PERTANDINGAN
-         * Aturan: Menang = 2 Poin, Kalah = 0 Poin, Tidak Ada Seri.
-         * Urutan: Total Poin DESC -> Menang DESC -> Kalah ASC -> Head-to-Head
+         * Aturan: Menang = 2 Poin, Seri = 1 Poin, Kalah = 0 Poin.
+         * Urutan: Total Poin DESC -> Head-to-Head -> Menang DESC -> Kalah ASC
          */
         function computeStandings(teams, matches) {
             const stats = teams.map(t => ({
@@ -1044,19 +1100,28 @@
                 name: t.name,
                 played: 0,
                 won: 0,
+                drawn: 0,
                 lost: 0,
                 points: 0
             }));
 
             matches.forEach(m => {
-                if (!m.winner) return;
-                const winName = m.winner.trim().toLowerCase();
+                if (!isMatchComplete(m)) return;
                 const t1Obj = stats.find(s => s.name.trim().toLowerCase() === m.team1.trim().toLowerCase());
                 const t2Obj = stats.find(s => s.name.trim().toLowerCase() === m.team2.trim().toLowerCase());
 
                 if (t1Obj && t2Obj && m.team1 !== m.team2) {
                     t1Obj.played += 1;
                     t2Obj.played += 1;
+                    if (m.isDraw) {
+                        t1Obj.drawn += 1;
+                        t2Obj.drawn += 1;
+                        t1Obj.points += 1;
+                        t2Obj.points += 1;
+                        return;
+                    }
+
+                    const winName = (m.winner || '').trim().toLowerCase();
                     if (t1Obj.name.trim().toLowerCase() === winName) {
                         t1Obj.won += 1;
                         t1Obj.points += 2;
@@ -1069,20 +1134,20 @@
                 }
             });
 
-            // Sort: Total Poin DESC -> Menang DESC -> Kalah ASC -> Head-to-Head
+            // Sort: Total Poin DESC -> Head-to-Head -> Menang DESC -> Kalah ASC
             stats.sort((a, b) => {
                 if (b.points !== a.points) return b.points - a.points;
-                if (b.won !== a.won) return b.won - a.won;
-                if (a.lost !== b.lost) return a.lost - b.lost;
 
                 const h2h = matches.find(m =>
-                    m.winner &&
+                    isMatchComplete(m) && m.winner &&
                     ((m.team1 === a.name && m.team2 === b.name) || (m.team1 === b.name && m.team2 === a.name))
                 );
                 if (h2h) {
                     if (h2h.winner === a.name) return -1;
                     if (h2h.winner === b.name) return 1;
                 }
+                if (b.won !== a.won) return b.won - a.won;
+                if (a.lost !== b.lost) return a.lost - b.lost;
                 return a.code.localeCompare(b.code);
             });
 
@@ -1200,7 +1265,7 @@
         function renderKPIs() {
             const data = getActiveData();
             const theme = getTheme();
-            const finishedCount = data.matches.filter(m => m.winner && m.winner.trim() !== '').length;
+            const finishedCount = data.matches.filter(isMatchComplete).length;
 
             const activeCatEl = document.getElementById('stat-active-category');
             activeCatEl.textContent = theme.label;
@@ -1229,14 +1294,21 @@
             }
 
             container.innerHTML = filtered.map(m => {
-                const isDone = Boolean(m.winner && m.winner.trim() !== '');
-                const t1Win = isDone && m.winner.trim().toLowerCase() === m.team1.trim().toLowerCase();
-                const t2Win = isDone && m.winner.trim().toLowerCase() === m.team2.trim().toLowerCase();
+                const isDone = isMatchComplete(m);
+                const isDraw = isDone && Boolean(m.isDraw);
+                const winnerName = (m.winner || '').trim().toLowerCase();
+                const t1Win = isDone && winnerName === m.team1.trim().toLowerCase();
+                const t2Win = isDone && winnerName === m.team2.trim().toLowerCase();
                 const isGrupA = m.grup.toUpperCase().includes('A');
 
                 const winRowClass = theme.isPutri ? 'bg-rose-50/90 border-rose-300' : 'bg-emerald-50/90 border-emerald-300';
                 const winTextClass = theme.isPutri ? 'font-extrabold text-rose-950' : 'font-extrabold text-emerald-950';
                 const winBadgeClass = theme.isPutri ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white';
+                const resultRowClass = isDraw ? 'bg-amber-50/90 border-amber-300' : 'bg-slate-50/70 border-slate-100';
+                const resultTextClass = isDraw ? 'font-extrabold text-amber-950' : 'font-semibold text-slate-800';
+                const resultBadge = isDraw
+                    ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-amber-500 text-white shrink-0">SERI (+1)</span>'
+                    : '<span class="text-[10px] font-semibold text-slate-400 shrink-0">KALAH (0)</span>';
 
                 return `
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between transition hover:shadow-md">
@@ -1256,31 +1328,31 @@
                     <!-- Teams Confrontation -->
                     <div class="p-4 space-y-2.5">
                         <!-- Team 1 -->
-                        <div class="flex items-center justify-between p-2.5 rounded-xl border ${t1Win ? winRowClass : 'bg-slate-50/70 border-slate-100'}">
+                        <div class="flex items-center justify-between p-2.5 rounded-xl border ${t1Win ? winRowClass : resultRowClass}">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 ${t1Win ? `
                                 <span class="w-6 h-6 rounded-lg ${theme.bgSolid} text-white flex items-center justify-center shrink-0">
                                     <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                                 </span>` : `<span class="w-6 h-6 rounded-lg bg-slate-200/70 text-slate-500 text-[11px] font-bold flex items-center justify-center shrink-0">1</span>`}
-                                <span class="text-sm ${t1Win ? winTextClass : 'font-semibold text-slate-800'} truncate">
+                                <span class="text-sm ${t1Win ? winTextClass : resultTextClass} truncate">
                                     ${escapeHtml(m.team1)}
                                 </span>
                             </div>
-                            ${t1Win ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${winBadgeClass} shrink-0">MENANG (+2)</span>` : (isDone ? `<span class="text-[10px] font-semibold text-slate-400 shrink-0">Kalah</span>` : '')}
+                            ${t1Win ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${winBadgeClass} shrink-0">MENANG (+2)</span>` : (isDone ? resultBadge : '')}
                         </div>
 
                         <!-- Team 2 -->
-                        <div class="flex items-center justify-between p-2.5 rounded-xl border ${t2Win ? winRowClass : 'bg-slate-50/70 border-slate-100'}">
+                        <div class="flex items-center justify-between p-2.5 rounded-xl border ${t2Win ? winRowClass : resultRowClass}">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 ${t2Win ? `
                                 <span class="w-6 h-6 rounded-lg ${theme.bgSolid} text-white flex items-center justify-center shrink-0">
                                     <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                                 </span>` : `<span class="w-6 h-6 rounded-lg bg-slate-200/70 text-slate-500 text-[11px] font-bold flex items-center justify-center shrink-0">2</span>`}
-                                <span class="text-sm ${t2Win ? winTextClass : 'font-semibold text-slate-800'} truncate">
+                                <span class="text-sm ${t2Win ? winTextClass : resultTextClass} truncate">
                                     ${escapeHtml(m.team2)}
                                 </span>
                             </div>
-                            ${t2Win ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${winBadgeClass} shrink-0">MENANG (+2)</span>` : (isDone ? `<span class="text-[10px] font-semibold text-slate-400 shrink-0">Kalah</span>` : '')}
+                            ${t2Win ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${winBadgeClass} shrink-0">MENANG (+2)</span>` : (isDone ? resultBadge : '')}
                         </div>
                     </div>
 
@@ -1312,8 +1384,8 @@
 
             const matchesA = data.matches.filter(m => m.grup.toUpperCase().includes('A'));
             const matchesB = data.matches.filter(m => m.grup.toUpperCase().includes('B'));
-            const hasResultsA = matchesA.some(m => m.winner && m.winner.trim() !== '');
-            const hasResultsB = matchesB.some(m => m.winner && m.winner.trim() !== '');
+            const hasResultsA = matchesA.some(isMatchComplete);
+            const hasResultsB = matchesB.some(isMatchComplete);
 
             const standA = computeStandings(data.grupA, matchesA);
             const standB = computeStandings(data.grupB, matchesB);
@@ -1333,6 +1405,7 @@
                     </td>
                     <td class="py-3.5 px-2 text-center font-semibold text-slate-700 tabular-nums">${row.played}</td>
                     <td class="py-3.5 px-2 text-center font-bold text-emerald-700 tabular-nums">${row.won}</td>
+                    <td class="py-3.5 px-2 text-center font-semibold text-amber-600 tabular-nums">${row.drawn}</td>
                     <td class="py-3.5 px-2 text-center font-semibold text-rose-600 tabular-nums">${row.lost}</td>
                     <td class="py-3.5 pl-2 pr-4 text-center">
                         <span class="inline-block min-w-[2rem] px-2 py-1 rounded-lg text-xs font-extrabold tabular-nums ${isQualified ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-800'}">
@@ -1713,10 +1786,11 @@
             // Prioritas 2: Cek localStorage panitia
             const savedId = extractSheetId(localStorage.getItem(STORAGE_KEY) || '');
 
-            currentSheetId = paramId || savedId || '';
-            if (paramId) {
-                localStorage.setItem(STORAGE_KEY, paramId);
-            }
+            const requestedId = paramId || savedId;
+            currentSheetId = !requestedId || requestedId === PREVIOUS_SHEET_ID
+                ? DEFAULT_SHEET_ID
+                : requestedId;
+            localStorage.setItem(STORAGE_KEY, currentSheetId);
 
             fetchAllSheetData(false);
             startAutoRefreshTimer();
