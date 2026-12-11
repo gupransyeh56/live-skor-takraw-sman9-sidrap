@@ -1003,6 +1003,26 @@
                     winner
                 };
             };
+            const readKnockoutMatch = (startRow, fallback) => {
+                const teams = [];
+                let winner = '';
+                for (let row = startRow + 1; row < table.rows.length; row++) {
+                    const team = getCellVal(table, row, 6);
+                    if (/^PEMENANG\s*:?$/i.test(team)) {
+                        winner = getCellVal(table, row, 7);
+                        break;
+                    }
+                    if (/^(PARTAI FINAL|PEREBUTAN JUARA 3)\b/i.test(team)) break;
+                    if (team) teams.push(team);
+                }
+                return {
+                    team1: teams[0] || fallback.team1,
+                    team2: teams[1] || fallback.team2,
+                    date: getCellVal(table, startRow + 1, 7),
+                    time: getCellVal(table, startRow + 1, 8),
+                    winner
+                };
+            };
 
             // Cari baris berdasarkan kata kunci header kotak di kolom A/B atau F/G
             for (let r = 0; r < table.rows.length; r++) {
@@ -1028,27 +1048,51 @@
                 // Final
                 if ((colF.includes('FINAL') && !colF.includes('SEMI')) || (colG.includes('FINAL') && !colG.includes('SEMI'))) {
                     hasFinal = true;
-                    defaultKO.final.team1 = getCellVal(table, r + 1, 6) || defaultKO.final.team1;
-                    defaultKO.final.team2 = getCellVal(table, r + 2, 6) || defaultKO.final.team2;
-                    defaultKO.final.winner = getCellVal(table, r + 3, 7) || '';
-                    if (colF.includes('PARTAI FINAL') || colG.includes('PARTAI FINAL')) {
-                        defaultKO.final.date = getCellVal(table, r + 1, 7);
-                        defaultKO.final.time = getCellVal(table, r + 1, 8);
-                    }
+                    defaultKO.final = readKnockoutMatch(r, defaultKO.final);
                 }
 
                 // Perebutan Juara 3
                 if (colF.includes('JUARA 3') || colG.includes('JUARA 3')) {
-                    defaultKO.third.team1 = getCellVal(table, r + 1, 6) || defaultKO.third.team1;
-                    defaultKO.third.team2 = getCellVal(table, r + 2, 6) || defaultKO.third.team2;
-                    defaultKO.third.winner = getCellVal(table, r + 3, 7) || '';
-                    defaultKO.third.date = getCellVal(table, r + 1, 7);
-                    defaultKO.third.time = getCellVal(table, r + 1, 8);
+                    defaultKO.third = readKnockoutMatch(r, defaultKO.third);
                 }
 
                 // Juara 1 (Kolom K)
                 if (colJ.includes('JUARA 1') || colK.includes('JUARA 1')) {
                     defaultKO.champion = getCellVal(table, r + 1, 10) || '';
+                }
+            }
+
+            const semifinal1InColumnHeader = (table.cols || []).some(column =>
+                String(column.label || '').toUpperCase().includes('SEMIFINAL 1')
+            );
+            if (!hasSemifinal1 && semifinal1InColumnHeader) {
+                const semifinal2Row = table.rows.findIndex((_, index) =>
+                    /^SEMIFINAL 2\b/i.test(getCellVal(table, index, 1))
+                );
+                const teamRows = [];
+                let winnerRow = -1;
+                const sectionEnd = semifinal2Row >= 0 ? semifinal2Row : table.rows.length;
+                for (let r = 0; r < sectionEnd; r++) {
+                    const team = getCellVal(table, r, 1);
+                    if (/^PEMENANG\b/i.test(team)) {
+                        winnerRow = r;
+                        break;
+                    }
+                    if (team) teamRows.push({ row: r, name: team });
+                }
+
+                if (teamRows.length === 2 && winnerRow > teamRows[1].row) {
+                    const scheduleRow = teamRows[0].row - 1;
+                    if (scheduleRow >= 0) {
+                        defaultKO.sf1 = {
+                            team1: teamRows[0].name,
+                            team2: teamRows[1].name,
+                            date: getCellVal(table, scheduleRow, 2),
+                            time: getCellVal(table, scheduleRow, 3),
+                            winner: getCellVal(table, winnerRow, 2)
+                        };
+                        hasSemifinal1 = true;
+                    }
                 }
             }
 
